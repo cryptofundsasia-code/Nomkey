@@ -1,0 +1,36 @@
+:root{--ink:#102e56;--blue:#1255bc;--edge:#d6e1ef;--pale:#edf4ff;--muted:#506985;--han:"Nom Na Tong","NomNaTong","Noto Serif TC","Noto Serif CJK TC","MingLiU-ExtB",serif}
+*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:var(--ink);font:15px/1.6 "Be Vietnam Pro",Arial,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input[type=text],textarea{border:1px solid var(--edge);border-radius:10px;background:white;padding:10px 13px;min-width:0;max-width:100%}
+button,select{cursor:pointer;min-height:44px;font-size:14px;font-weight:500}button:hover,button[aria-pressed=true]{background:var(--pale);border-color:#97b9f1;color:var(--blue)}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.primary:hover{background:#103f89}
+:focus-visible{outline:3px solid #4795ee;outline-offset:2px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{width:min(1180px,93%);margin:auto}header{background:white;border-bottom:1px solid var(--edge)}
+.top,.line,.row,nav,.brand,.tools,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top,.line,footer{justify-content:space-between}.top{min-height:76px}.brand{font-weight:700;color:#103975;font-size:23px;letter-spacing:-1px}.brand b{background:#104699;color:white;border-radius:11px;font:700 27px/40px var(--han);width:40px;text-align:center}
+nav a{padding:11px 16px;color:#426080;font-weight:500;border-radius:10px}nav a.current{color:var(--blue);background:var(--pale)}
+.banner{isolation:isolate;position:relative;background:linear-gradient(105deg,#0d3269,#2466b2);color:white;overflow:hidden;margin:24px 0 20px;border-radius:18px;padding:26px 32px}
+.banner svg{position:absolute;right:0;bottom:0;z-index:-1;height:100%;width:57%;mask-image:linear-gradient(90deg,transparent,#000 50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.banner small{color:#bddaff;letter-spacing:3px;font-weight:600;font-size:11px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;line-height:1.4;margin:3px 0}.banner p{color:#e4efff}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+article,dialog{background:white;border:1px solid var(--edge);border-radius:18px;padding:24px;box-shadow:0 5px 20px #16397205;min-width:0}
+h2{font-size:20px;letter-spacing:-.45px}i{font:600 13px Arial;background:var(--pale);color:var(--blue);padding:6px;border-radius:7px;margin-right:6px}
+.tools,.toolbar,.tips,.line,.row,.split label,.hint{margin:14px 0}.desk .line:first-child{margin-top:0}.tools{gap:16px}label{font-size:14px;font-weight:500}input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle}
+input[type=text],textarea{display:block;width:100%;font-size:18px;margin-top:6px;min-height:50px}input[type=text]{background:#f9fbff}
+.tips{gap:7px}.tips button{font-size:13px;border-radius:22px;padding:6px 12px;min-height:38px;color:#245496;background:#f5f9ff}.tips button:hover{border-color:var(--blue)}
+.han,.cards button,#editor,#flash b{font-family:var(--han)}
+.cards,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(94px,100%),1fr));gap:10px}
+.cards{max-height:225px;overflow:auto;padding:3px}.cards button{font-size:36px;min-height:88px;overflow-wrap:anywhere;background:linear-gradient(#d9e6f6,#d9e6f6) center/100% 1px no-repeat,linear-gradient(#d9e6f6,#d9e6f6) center/1px 100% no-repeat,#f8fbff}
+.cards button.active{color:#104ba8;border:2px solid var(--blue);background-color:#ecf5ff}.cards:empty{display:none}
+small,.hint,footer{color:var(--muted);font-size:13px}.hint{line-height:1.8}#result{color:var(--blue);overflow-wrap:anywhere}
+.desk{display:flex;flex-direction:column}#editor{flex:1;min-height:270px;resize:vertical;line-height:44px;font-size:25px;padding:13px 17px;background:repeating-linear-gradient(transparent 0 43px,#e2ebf6 43px 44px) 0 13px #fbfdff}
+#editor.vertical,#paper.vertical{writing-mode:vertical-rl;background:#fbfdff;min-height:320px;max-height:55vh;resize:none}
+#left,#right{min-height:145px;font-size:23px}.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin:15px 0}
+.tile,#flash{padding:16px;border:1px solid var(--edge);border-radius:12px;background:#f8fbff;overflow-wrap:anywhere}.tile b,#flash b{display:block;font-size:35px;font-weight:500}.tile .row{margin-bottom:0}.tile button{padding:7px 10px}
+#parallel .split{border-top:1px solid var(--edge);padding:14px 0;font-size:22px;overflow-wrap:anywhere;white-space:pre-wrap;grid-template-columns:1fr 1fr}
+mark{background:#ffedb4;color:inherit}#notice{position:fixed;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 20px;border-radius:15px;width:max-content;max-width:92%;pointer-events:none}#notice:empty,#paper,[hidden]{display:none!important}
+footer{padding:19px 0}footer button{background:none;border:none;color:var(--blue)}dialog{color:inherit;max-width:min(620px,94vw);max-height:82vh}dialog::backdrop{background:#081c3c77}dialog form{float:right}dialog p{margin:14px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.banner svg{width:48%}.banner div{max-width:74%}.top{padding:10px 0}nav{gap:0}nav a{padding:10px}}
+@media(max-width:700px){nav{order:3;width:100%;justify-content:space-between;font-size:13px}nav a{padding:11px 5px}.banner{margin:14px 0;padding:18px 16px}.banner svg{width:47%;opacity:.55}.banner div{max-width:100%}.banner p{font-size:13px;max-width:74%}article{padding:16px}.tools{gap:10px}.row{gap:7px}.toolbar button,button{font-size:13px;padding:9px 11px}.tools label{font-size:13px}select{font-size:16px}.split{gap:12px}footer{justify-content:center}.tips button{min-height:44px}.cards button{font-size:30px}.brand{font-size:21px}}
+@media(max-width:360px){nav{font-size:12px}#help span{display:none}h1{font-size:21px}.banner svg{opacity:.3}}
+@media print{header,main,dialog{display:none!important}#paper{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font-size:20pt;color:black}body{background:white}#paper.vertical{height:90vh;max-height:none}}
+.line>*{min-width:0}.desk,article{overflow-wrap:anywhere}
+@media(max-width:480px){.banner svg{width:65%;opacity:.38}.banner p{max-width:78%}.grid{grid-template-columns:minmax(0,1fr)}.tools{gap:8px}.tools select{padding:9px}.toolbar button{flex-grow:1}}

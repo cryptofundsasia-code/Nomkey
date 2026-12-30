@@ -6,3 +6,4 @@ dist/
 *.exp
 *.so
 vectors.tmp
+node_modules/

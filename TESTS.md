@@ -29,3 +29,7 @@ node test-offline.mjs vectors.tmp
 g++ -O1 -Wall -Wextra -Werror -std=c++17 -fsanitize=address,undefined -no-pie tests.cpp -o /tmp/nomkey-test
 /tmp/nomkey-test
 ```
+
+## Web 0.3
+
+Chạy node tools.ts --check rồi node test-offline.mjs. Kiểm tra mọi cặp trong phrases.tsv theo từng chữ, tra ngược, nhập bốn chế độ, nhập TSV lỗi, chọn gợi ý, đối chiếu và lưu chữ bằng DOM mô phỏng. Tác vụ layout chạy test-layout.mjs với Chromium tại chiều rộng 320, 390, 768, 1024 và 1440 px. Tác vụ này ngắt tải phông bên ngoài để thử phông dự phòng.

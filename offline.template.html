@@ -1,110 +1,77 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Nomkey • Soạn chữ ngoại tuyến</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#eef4fc;color:#162f52;font:16px/1.55 'Segoe UI',sans-serif}
-main{max-width:800px;margin:5vh auto;padding:0 16px}article{background:white;border:1px solid #d2e0f6;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px #123b7410}
-header{background:#1045a0;color:white;padding:22px 6%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{margin:0;font-size:27px;letter-spacing:-1px}section{padding:5% 6%}footer{color:#536785;text-align:center;font-size:14px;margin:14px}
-nav,div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between;margin-bottom:16px}
-select,button,input,textarea{font:inherit;color:inherit;border:1px solid #bad0ef;border-radius:9px;background:white;padding:9px 14px}
-button{cursor:pointer;color:#124bb1;font-weight:600}button:hover,button.active,#insert{background:#135ac9;color:white}
-input[type=text],textarea{width:100%;font-size:21px;margin:7px 0}input[type=checkbox]{accent-color:#135ac9;width:17px;height:17px}
-textarea{resize:vertical}#result{color:#1045a0;font-size:21px;overflow-wrap:anywhere}#choice{min-height:60px}#choice button{font-size:23px}
-p{font-size:14px;color:#536785}label{font-weight:600}small{font-size:14px}
-</style>
-<main><article><header><h1>Nomkey</h1><small>Unicode · Ngoại tuyến</small></header>
-<section><nav><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option></select>
-<label><input id="modern" type="checkbox" checked> Dấu kiểu hoà</label>
-<label><input id="han" type="checkbox" checked> Hán Nôm</label></nav>
-<label for="raw">Gõ một âm tiết</label>
-<input type="text" maxlength="64" id="raw" autofocus autocomplete="off" spellcheck="false" placeholder="Thử leex">
-<output id="result" aria-live="polite"></output><div id="choice"></div>
-<div><button id="insert">Chèn chữ</button><button id="keep">Giữ âm Việt</button></div>
-<p>Space chọn chữ · ↑ ↓ đổi gợi ý · Enter giữ âm Việt · Esc bỏ âm · Ctrl + Space đổi chế độ</p>
-<label for="editor">Văn bản</label><p>Dán chuỗi phím vào đây rồi chọn Chuyển đoạn gõ. Bôi đen để chỉ xử lý một phần.</p><textarea id="editor" rows="5" spellcheck="false"></textarea>
-<div><button id="bulk">Chuyển đoạn gõ</button><button id="undo" disabled>Hoàn tác</button><button id="copy">Sao chép</button><button id="save">Lưu UTF-8</button><small id="notice" role="status"></small></div></section></article>
-<footer>Long Ngo · MIT · <span id="count"></span> âm tra cứu · <a href="#license">Unicode-3.0</a></footer><details id="license"><summary>Giấy phép dữ liệu Unihan</summary><pre style="white-space:pre-wrap">__LICENSE__</pre></details></main>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103975">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Nomkey · Soạn thảo và tra cứu Hán Nôm</title>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Noto+Serif+TC:wght@500;700&amp;display=swap">
+<style>/*CSS*/</style></head>
+<body>
+<header><div class="wrap top"><a class="brand" href="#compose"><b class="han">喃</b>Nomkey</a>
+<nav aria-label="Công cụ"><a href="#compose">Soạn thảo</a><a href="#lookup">Tra cứu</a><a href="#compare">Đối chiếu</a><a href="#book">Sổ tay</a></nav>
+<button id="help" aria-label="Hướng dẫn">? <span>Hướng dẫn</span></button></div></header>
+<main class="wrap">
+<section class="banner">
+<svg viewBox="0 0 600 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="445" cy="68" r="43" fill="#ffdc9e"/>
+<path fill="#79aeda" d="M0 160L147 94L222 109L340 49L390 80L448 67L509 84L600 30V160Z"/>
+<path fill="#427ebd" d="M0 160L90 130L185 97L238 117L297 91L359 113L431 84L502 109L600 55V160Z"/>
+<path fill="#133f79" d="M0 160L186 129L220 141L315 113L412 142L492 107L540 117L600 81V160Z"/>
+<g fill="#0a2b5b" transform="translate(493 37)"><path d="M0 0L4 14Q16 27 35 21L27 29H-27L-35 21Q-16 27 -4 14Z M-15 28H15V39Q30 48 44 43L36 51H-36L-44 43Q-30 48 -15 39Z M-22 49H22V63Q36 73 55 66L44 77H-44L-55 66Q-36 73 -22 63Z M-30 76H30V97H-30Z"/>
+<path stroke="#ffd18e" stroke-width="4" d="M0 31V38 M-8 54V61 M8 54V61 M-16 81V91 M0 81V91 M16 81V91"/></g>
+<path stroke="#173f75" stroke-width="2" fill="none" d="M289 39q10-4 15 4q4-9 16-10M323 22q6-2 10 3q4-6 10-6"/>
+</svg>
+<div><small>NOMKEY &nbsp; / &nbsp; HÁN NÔM</small><h1 id="title">Soạn thảo Hán Nôm</h1><p id="subtitle">Gõ âm Việt, chọn mặt chữ và lưu bản thảo.</p></div></section>
+<section id="compose" class="page split">
+<article>
+<h2><i>01</i> Bộ gõ</h2>
+<div class="tools"><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option></select>
+<label><input id="han" type="checkbox" checked> Hán Nôm</label><label><input id="modern" type="checkbox" checked> Dấu kiểu hoà</label></div>
+<label for="raw">Âm hoặc cụm từ</label>
+<input type="text" id="raw" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Thử vieejt nam hoặc Việt Nam">
+<div class="row tips" id="examples"></div>
+<div class="line"><strong id="result" aria-live="polite"></strong><small id="total"></small></div>
+<div id="choice" class="cards"></div>
+<div class="row"><button class="primary" id="insert">Chèn chữ</button><button id="keep">Giữ âm Việt</button><button id="star">☆ Lưu chữ</button></div>
+<p class="hint">Enter chèn chữ · ↑ ↓ đổi gợi ý · Esc xoá âm<br>Nhập dấu cách giữa các âm để tìm cụm từ.</p>
+</article>
+<article class="desk">
+<div class="line"><h2><i>02</i> Bản thảo</h2><small id="length">0 ký tự</small></div>
+<div class="row toolbar"><button id="open">Mở TXT</button><input type="file" id="txt" accept=".txt,text/plain" hidden><button id="bulk">Chuyển đoạn</button><button id="undo" disabled>Hoàn tác</button><button id="vertical" aria-pressed="false">Viết dọc</button></div>
+<textarea id="editor" spellcheck="false" aria-label="Bản thảo" placeholder="Chữ đã chọn sẽ hiện ở đây…"></textarea>
+<div class="row"><button id="copy" class="primary">Sao chép</button><button id="save">Tải TXT</button><button id="print">In / PDF</button><button id="inspect">Tra bản thảo</button></div>
+</article></section>
+<section class="page" id="lookup" hidden><article>
+<h2>Từ âm đến chữ, từ chữ đến âm</h2>
+<label for="query">Nhập âm, chữ Hán Nôm, cụm từ hoặc mã Unicode</label>
+<input id="query" type="text" maxlength="256" placeholder="Ví dụ: minh, 越南, U+660E" autocomplete="off">
+<div class="row tips" id="samples"></div><p id="lookupCount" class="hint" aria-live="polite"></p>
+<div class="grid" id="hits"></div><button id="more" hidden>Xem thêm</button></article></section>
+<section class="page" id="compare" hidden><article><div class="line"><h2>Đối chiếu từng dòng</h2><button id="draftCompare">Lấy bản thảo</button></div>
+<div class="split"><label>Bản A<textarea id="left" class="han" placeholder="Nhập nguyên bản"></textarea></label><label>Bản B<textarea id="right" class="han" placeholder="Nhập dị bản hoặc phiên âm"></textarea></label></div>
+<div class="row"><button id="samplePair">Xem ví dụ</button><button id="diff" aria-pressed="true">Đánh dấu khác biệt</button><button id="exportPair">Tải bảng TSV</button></div>
+<p class="hint">Ghép theo số dòng. Màu vàng chỉ phần khác nhau giữa tiền tố và hậu tố chung.</p><div id="parallel"></div></article></section>
+<section class="page" id="book" hidden><article><div class="line"><h2>Chữ đã lưu</h2><button id="export">Xuất TSV</button></div>
+<p class="hint">Chữ lưu trên trình duyệt này đồng thời là gợi ý ưu tiên khi gõ. Hãy xuất bản sao trước khi xoá dữ liệu trình duyệt.</p>
+<div class="row"><button id="load">Nhập từ điển</button><input id="tsv" type="file" accept=".tsv,.txt" hidden><button id="template">Tải mẫu TSV</button><button id="quiz">Ôn chữ</button></div>
+<p class="hint">Mỗi dòng gồm âm đọc, một Tab và một chữ hoặc cụm chữ. Tối đa 2.000 mục. Chỉ nhập dữ liệu bạn có quyền sử dụng.</p>
+<div id="flash" hidden></div><div id="saved" class="grid"></div></article></section>
+<div id="notice" role="status"></div>
+<footer><span>Long Ngo · Nomkey 0.3 · MIT</span><button id="licenses">Dữ liệu và giấy phép</button><a href="https://github.com/cryptofundsasia-code/Nomkey">GitHub ↗</a></footer>
+</main>
+<dialog id="guide"><form method="dialog"><button>Đóng</button></form>
+<h2>Gõ thử trong một phút</h2><p>Chọn Telex và nhập <b>vieejt nam</b>, VNI nhập <b>vie65t nam</b>, hoặc VIQR nhập <b>vie^.t nam</b>. Chạm 越南 để chèn. Để gõ tiếng Việt bằng bàn phím hệ thống, chọn Trực tiếp.</p>
+<p>Enter chọn gợi ý. Shift + Enter giữ âm Việt. Ctrl + Space bật hoặc tắt Hán Nôm. Trong bản thảo, chọn vùng phím cần chuyển rồi bấm Chuyển đoạn. Bỏ chọn để xử lý cả đoạn. Hãy kiểm tra dấu câu VIQR và từ nước ngoài.</p>
+<p>Tra cứu cho biết âm đọc khả dĩ, chưa phân giải nghĩa theo ngữ cảnh. Các cụm được đối chiếu từng chữ. Nếu gặp ô vuông, cài phông hỗ trợ chữ Nôm như Nom Na Tong. Bản thảo chỉ ở bộ nhớ tạm đến khi bạn tải tệp.</p></dialog>
+<dialog id="credits"><form method="dialog"><button>Đóng</button></form><h2>Nguồn dữ liệu</h2>
+<p>Unihan 17.0 · 4.664 âm đọc · 8.313 chữ. Cụm từ chọn lọc từ <a href="https://github.com/nomnaviet/rime-nom-viet">Nôm Na Việt</a>. Google Fonts cung cấp Be Vietnam Pro và Noto Serif TC khi có mạng. Nội dung soạn thảo được xử lý tại máy.</p>
+<pre>__LICENSE__</pre></dialog>
+<div id="paper" class="han"></div>
 <script>
 'use strict';
 /*ENGINE*/
 const dict=new Map(/*WORDS*/);
-const $=id=>document.getElementById(id);
-const raw=$('raw'), editor=$('editor'), method=$('mode'), han=$('han');
-let word='',list=[],selected=0;
-function draw(){
-  $('choice').replaceChildren(...list.map((s,i)=>{
-    const b=document.createElement('button'); b.textContent=s;
-    b.className=i===selected?'active':'';
-    b.onclick=()=>commit(s); return b;
-  }));
-}
-$('count').textContent=dict.size;
-$('modern').checked=true;
-function convert(s,m,modern){
-  if(m===3)return s;
-  const a=Array(64),n=compose(s,s.length,m+(modern?3:0),a,64);
-  return n<0?s:a.slice(0,n).join('');
-}
-function convertText(text,m,modern){
-  if(m===3)return text;
-  return text.normalize().replace(/\S+/gu,chunk=>{
-    if(/@|:\/\/|^www\.|[\\/_]|\.[a-z]{2,}(?:$|[.,!?])/i.test(chunk))return chunk;
-    const pattern=m===2?/[a-zA-Z][a-zA-Z^+('~`?.:]*/g:/[a-zA-Z0-9:]+/g;
-    return chunk.replace(pattern,(part,i)=>{
-      const before=chunk[i-1]||'',after=chunk[i+part.length]||'';
-      if(part.length>64 || /^\d/.test(part) || /\p{L}/u.test(before+after))return part;
-      if(m===2 && /[?.]$/.test(part) && /['~`?.]/.test(part.slice(0,-1)))return convert(part.slice(0,-1),m,modern)+part.slice(-1);
-      return convert(part,m,modern);
-    });
-  });
-}
-let snapshot=null;
-$('bulk').onclick=()=>{
- const s=editor.value,a=editor.selectionStart,b=editor.selectionEnd;
- const from=a===b?0:a,to=a===b?s.length:b;
- const next=convertText(s.slice(from,to),method.selectedIndex,$('modern').checked);
- if(next===s.slice(from,to)){$('notice').textContent='Không có thay đổi';return}
- snapshot=s;editor.setRangeText(next,from,to,'select');$('undo').disabled=false;
- $('notice').textContent='Đã chuyển sang Unicode';
-};
-$('undo').onclick=()=>{if(snapshot!==null)editor.value=snapshot;editor.oninput()};
-editor.oninput=()=>{snapshot=null;$('undo').disabled=true;$('notice').textContent=''};
-function update(){
-  const m=method.selectedIndex,s=raw.value.normalize();
-  raw.placeholder=['Thử leex','Thử le64','Thử le^~','Thử lễ'][m];
-  word=convert(s,m,$('modern').checked);
-  const other=convert(s,m,!$('modern').checked);
-  list=han.checked?[...new Set([...(dict.get(word.toLowerCase())||[]),...(dict.get(other.toLowerCase())||[])])]:[];
-  selected=0; $('result').textContent=word||'…'; draw(); $('notice').textContent='';
-}
-function commit(s){
-  editor.oninput(); editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');
-  raw.value=''; update(); raw.focus();
-}
-raw.oninput=update; method.onchange=$('modern').onchange=han.onchange=()=>{update();raw.focus()};
-$('keep').onclick=()=>commit(word); $('insert').onclick=()=>commit(list[selected]||word);
-raw.onkeydown=e=>{
-  if(e.isComposing)return;
-  if(e.ctrlKey && e.key===' '){han.checked=!han.checked;update()}
-  else if(e.key===' ')commit(list[selected]||word+' ');
-  else if(e.key==='Enter')commit(word||'\n');
-  else if(e.key==='Escape'){raw.value='';update()}
-  else if(list.length && ['ArrowDown','ArrowUp'].includes(e.key)){
-    selected=(selected+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;draw()
-  }else return;
-  e.preventDefault();
-};
-$('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(editor.value);$('notice').textContent='Đã sao chép'}
-  catch{editor.select();$('notice').textContent='Nhấn Ctrl+C để sao chép'}
-};
-$('save').onclick=()=>{
-  const a=document.createElement('a');a.download='Nomkey.txt';
-  a.href=URL.createObjectURL(new Blob(['\uFEFF',editor.value],{type:'text/plain;charset=utf-8'}));
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-};
-update();
-</script></html>
+const pairs=new Map(/*PHRASES*/);
+/*APP*/
+</script></body></html>

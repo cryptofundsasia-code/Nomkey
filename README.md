@@ -1,8 +1,17 @@
-# Nomkey 0.2 · Bản thử nghiệm cho Windows
+# Nomkey 0.3 · Bộ gõ và tra cứu Hán Nôm
 
 Long Ngo phát triển • MIT • WinForms tiếng Việt • Xử lý tại máy
 
-## Khởi động
+## [Mở Nomkey trên trình duyệt](https://cryptofundsasia-code.github.io/Nomkey/)
+
+* **Soạn thảo**. Nhập `vieejt nam` bằng Telex, `vie65t nam` bằng VNI hoặc `vie^.t nam` bằng VIQR. Dấu cách phân tách các âm. Enter chọn 越南. Shift + Enter giữ âm Việt. Có thể mở TXT UTF-8, viết dọc, in và tải văn bản. Lưu tệp trước khi đóng trang.
+* **Tra cứu**. Nhập âm có dấu hoặc không dấu, chữ hay mã Unicode. Tra bản thảo xét tối đa 128 ký tự đầu vùng chọn. Kết quả liệt kê âm có thể có của cả cụm khớp nguyên văn và từng chữ khác nhau. Không tự dịch câu.
+* **Đối chiếu**. Đặt hai văn bản cạnh nhau, kiểm tra từng dòng và xuất TSV. Xem trước tối đa 500 dòng. Phần được tô gồm mọi ký tự nằm giữa đầu và cuối giống nhau.
+* **Sổ tay**. Lưu tối đa 2.000 mục cục bộ, nhập và xuất TSV, ôn chữ bằng thẻ. Chỉ lưu mục người dùng chọn. Khi chạy từ tệp hoặc trong chế độ riêng tư, việc lưu có thể bị hạn chế.
+
+Chạy ngoại tuyến bằng Nomkey.html. Google Fonts chỉ tải khi có mạng, có phông hệ thống dự phòng. Phông Nom Na Tong giúp hiển thị chữ hiếm. Giao diện web này tách biệt với ứng dụng WinForms 0.2.
+
+## Khởi động Windows
 
 Mở Nomkey.html bằng Edge hoặc Chrome để thử ngoại tuyến ngay. Không cần cài đặt. Bản HTML chứa bản sao bảng chữ khi tạo gói.
 
@@ -15,7 +24,7 @@ Giải nén toàn bộ vào thư mục có quyền ghi. Dùng Windows 10 x86/x64
 
 Không cần quyền quản trị. Không tắt bảo vệ Windows nếu máy chặn tệp. Bản thử nghiệm chưa ký số.
 
-## Gõ thử
+## Gõ thử trong WinForms
 
 Chọn Telex, VNI hoặc VIQR. Đặt con trỏ vào ô trên và gõ leex, le64 hoặc le^~ để thấy “lễ”. Bật Hán Nôm và nhấn Space để chèn 禮. Thử gõ nam rồi dùng ↑ ↓ để chọn 南 hoặc 男. Enter chèn nguyên âm tiết tiếng Việt. Khi tắt Hán Nôm, Space chèn từ kèm khoảng trắng. Esc bỏ phần gõ dở. Ctrl+Space chuyển chế độ. Ô lớn cho phép sửa văn bản trực tiếp. Chốt âm trước khi lưu hoặc sao chép.
 
@@ -37,6 +46,11 @@ Dán chuỗi phím vào vùng văn bản phía dưới. Bôi đen phần muốn 
 * Chỉ chuyển đoạn chứa chuỗi phím. Tiếng Anh, mã định danh và dấu câu VIQR có thể bị đổi ngoài ý muốn. Đầu ra đoạn là chữ Quốc ngữ. Chọn chữ Hán Nôm từng âm trong ô trên.
 
 ## Nguồn dữ liệu
+
+Cụm từ trên web được lọc từ [nomnaviet/rime-nom-viet](https://github.com/nomnaviet/rime-nom-viet), © 2025 Nôm Na Việt, [MIT](RIME-LICENSE.txt). Tệp gốc nom_viet.dict.yaml có Git blob f2261937843be0ca85195282c7d1c3c48f2ec96e. Giữ cụm 2 đến 6 chữ có các âm Telex khớp từng chữ với words.tsv. Loại cặp trùng, ưu tiên trọng số cao. Còn 26.747 cụm âm và 27.331 cặp âm với cách viết. Đây là phép đối chiếu tự động, chưa thẩm định theo văn cảnh.
+
+Chạy `node import-rime.mjs /path/to/nom_viet.dict.yaml` rồi `node tools.ts` để tạo lại hai bản HTML từ mã nguồn đã kiểm tra. Tệp web.js, web.css và offline.template.html dùng chung cho index.html và Nomkey.html. Khi đổi dữ liệu hoặc lõi, hãy kiểm tra lại các cặp trong phrases.tsv.
+
 
 Mã do Long Ngo phát triển theo MIT. Tệp words.tsv kết hợp priority.tsv với [Unihan kVietnamese 17.0.0](https://github.com/unicode-org/unicodetools/blob/main/unicodetools/data/ucd/17.0.0/Unihan/kVietnamese.txt). Giữ kèm [giấy phép Unicode-3.0](UNICODE-LICENSE.txt). Chạy node import-unihan.ts đường-dẫn-tới-kVietnamese.txt rồi node tools.ts để tái tạo. Sao lưu tùy chỉnh trước khi tạo lại. Xem [kết quả kiểm thử](TESTS.md) trong kho mã.
 
