@@ -8,7 +8,22 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 
+[assembly: System.Reflection.AssemblyTitle("Nomkey")]
+[assembly: System.Reflection.AssemblyCompany("Long Ngo")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright © 2026 Long Ngo · MIT")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
 class Nomkey : Form {
+    static IEnumerable<string> ReadWords(){
+#if PORTABLE
+        using(Stream stream=typeof(Nomkey).Assembly.GetManifestResourceStream("words.tsv"))
+        using(StreamReader reader=new StreamReader(stream,Encoding.UTF8)){
+            string row;
+            while((row=reader.ReadLine())!=null)yield return row;
+        }
+#else
+        foreach(string row in File.ReadAllLines(Path.Combine(Application.StartupPath,"words.tsv"),Encoding.UTF8))yield return row;
+#endif
+    }
 #if NATIVE
     [DllImport("NomCore.dll", CallingConvention=CallingConvention.Cdecl, CharSet=CharSet.Unicode, ExactSpelling=true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory | DllImportSearchPath.System32)]
@@ -45,7 +60,7 @@ class Nomkey : Form {
         MinimumSize=new Size(670,570);
         ClientSize=new Size(780,630);
         StartPosition=FormStartPosition.CenterScreen;
-        foreach(string line in File.ReadAllLines(Path.Combine(Application.StartupPath,"words.tsv"),Encoding.UTF8)){
+        foreach(string line in ReadWords()){
             string[] pair=line.Split('\t');
             if(pair.Length==2 && pair[0].Length>0 && pair[1].Length>0) words[pair[0]]=pair[1].Split(' ');
         }
@@ -157,6 +172,13 @@ class Nomkey : Form {
         Application.EnableVisualStyles();
         try{
             using(Nomkey app=new Nomkey()){
+                if(args.Length==2 && args[0]=="--office-fixture"){
+                    app.input.Text="leex"; app.Commit(true,"");
+                    string sample=ConvertText("Tieengs Vieetj",3)+" | "+app.editor.Text+app.words["người"][0];
+                    using(FileStream output=new FileStream(args[1],FileMode.CreateNew,FileAccess.Write))
+                    using(StreamWriter writer=new StreamWriter(output,new UTF8Encoding(true)))writer.Write(sample);
+                    return sample=="Tiếng Việt | 禮𠊛"?0:1;
+                }
                 if(args.Length==1 && args[0]=="--test"){
                     if(ConvertWord("nguoi72",1)!="người" || ConvertWord("le^~",2)!="lễ")return 1;
                     if(ConvertText("Tooi yeeu Tieengs Vieetj!",3)!="Tôi yêu Tiếng Việt!")return 1;

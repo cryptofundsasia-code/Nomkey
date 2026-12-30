@@ -1,6 +1,12 @@
-# Nomkey 0.3 · Bộ gõ và tra cứu Hán Nôm
+# Nomkey · Bộ gõ và tra cứu Hán Nôm
 
 Long Ngo phát triển • MIT • WinForms tiếng Việt • Xử lý tại máy
+
+## Windows 0.4.0 đang kiểm nghiệm
+
+[Quy trình phát hành và xác minh SHA-256](RELEASE.md) · [GitHub Actions](https://github.com/cryptofundsasia-code/Nomkey/actions) · [GitHub Releases](https://github.com/cryptofundsasia-code/Nomkey/releases)
+
+Bản đóng gói độc lập x86 và x64 dùng lõi sinh từ C++ và nhúng dữ liệu vào EXE. Chỉ dùng EXE công khai khi chữ ký, SHA-256 và báo cáo kiểm nghiệm cùng phiên bản đều hợp lệ. Các lệnh biên dịch tại máy bên dưới tạo bản phát triển chưa ký.
 
 ## [Mở Nomkey trên trình duyệt](https://cryptofundsasia-code.github.io/Nomkey/)
 
@@ -9,7 +15,7 @@ Long Ngo phát triển • MIT • WinForms tiếng Việt • Xử lý tại m�
 * **Đối chiếu**. Đặt hai văn bản cạnh nhau, kiểm tra từng dòng và xuất TSV. Xem trước tối đa 500 dòng. Phần được tô gồm mọi ký tự nằm giữa đầu và cuối giống nhau.
 * **Sổ tay**. Lưu tối đa 2.000 mục cục bộ, nhập và xuất TSV, ôn chữ bằng thẻ. Chỉ lưu mục người dùng chọn. Khi chạy từ tệp hoặc trong chế độ riêng tư, việc lưu có thể bị hạn chế.
 
-Chạy ngoại tuyến bằng Nomkey.html. Google Fonts chỉ tải khi có mạng, có phông hệ thống dự phòng. Phông Nom Na Tong giúp hiển thị chữ hiếm. Giao diện web này tách biệt với ứng dụng WinForms 0.2.
+Chạy ngoại tuyến bằng Nomkey.html. Google Fonts chỉ tải khi có mạng, có phông hệ thống dự phòng. Phông Nom Na Tong giúp hiển thị chữ hiếm. Giao diện web này tách biệt với ứng dụng WinForms.
 
 ## Khởi động Windows
 

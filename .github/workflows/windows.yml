@@ -1,29 +1,38 @@
 name: Nomkey Windows
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - run: node tools.ts --check
       - run: node test-offline.mjs
       - shell: cmd
         run: call build.cmd
-      - uses: actions/upload-artifact@v4
+      - name: Package and recheck standalone EXEs
+        shell: pwsh
+        run: |
+          ./release/Build.ps1
+          $files = @(./release/Verify.ps1 -Folder out -Create -BuildOnly)
+          @{commit=$env:GITHUB_SHA; state='UNSIGNED CI ONLY';files=$files} | ConvertTo-Json -Depth 5 | Set-Content out/Build.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Nomkey-Windows
-          path: dist/*
+          name: Nomkey-Windows-UNSIGNED-CI
+          path: out/*
           if-no-files-found: error
   corpus:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - run: node tools.ts --check
@@ -35,10 +44,79 @@ jobs:
   layout:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node test-layout.mjs
+  signed-draft:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.NOMKEY_AUTO_DRAFT == 'true')
+    needs: [build, corpus, layout]
+    runs-on: windows-2022
+    timeout-minutes: 35
+    environment: nomkey-signing
+    concurrency: nomkey-draft
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      ACCOUNT: ${{ vars.SIGNING_ACCOUNT }}
+      PROFILE: ${{ vars.SIGNING_PROFILE }}
+      RESOURCE_GROUP: ${{ vars.SIGNING_RESOURCE_GROUP }}
+      ENDPOINT: ${{ vars.SIGNING_ENDPOINT }}
+      PUBLISHER: ${{ vars.SIGNING_SUBJECT }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Validate settings and build from tested commit
+        shell: pwsh
+        run: |
+          if (!$env:PUBLISHER -or !$env:RESOURCE_GROUP -or !$env:ACCOUNT -or !$env:PROFILE -or $env:ENDPOINT -notmatch '^https://[a-z0-9]+\.codesigning\.azure\.net/?$') {throw 'Configure nomkey-signing first'}
+          node tools.ts --check
+          if ($LASTEXITCODE) {throw 'Generated code mismatch'}
+          ./release/Build.ps1
+      - uses: Azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Require production Public Trust profile
+        shell: pwsh
+        run: |
+          $type=az resource show --resource-group $env:RESOURCE_GROUP --resource-type Microsoft.CodeSigning/codeSigningAccounts/certificateProfiles --name "$env:ACCOUNT/$env:PROFILE" --api-version 2025-10-13 --query properties.profileType -o tsv
+          if ($LASTEXITCODE -or $type -cne 'PublicTrust') {throw 'PublicTrust profile required'}
+      - uses: Azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\out
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Verify publisher, timestamp and final hashes
+        shell: pwsh
+        run: |
+          $files=@(./release/Verify.ps1 -Folder out -Create -Publisher $env:PUBLISHER)
+          foreach ($file in $files) {
+            $p=Start-Process -FilePath (Resolve-Path "out/$($file.file)").Path -ArgumentList '--test' -Wait -PassThru
+            if ($p.ExitCode -ne 0) {throw 'Signed binary failed'}
+          }
+          ./release/Verify.ps1 -Folder out -Publisher $env:PUBLISHER
+          @{commit=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;profileType='PublicTrust';algorithm='SHA256';timestamp='RFC3161';files=$files} | ConvertTo-Json -Depth 6 | Set-Content out/Build.json
+      - name: Create a nonpublic draft for Windows acceptance
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets=@(Get-ChildItem out -File | ForEach-Object FullName)
+          if ($assets.Count -ne 6) {throw 'Unexpected release files'}
+          gh release create v0.4.0 @assets --draft --target $env:GITHUB_SHA --repo $env:GITHUB_REPOSITORY --title 'Nomkey 0.4.0 · Windows' --notes 'Long Ngo · MIT. Windows x86/x64, .NET Framework 4.8. Verify SHA256SUMS.txt, Authenticode and Nomkey-QA.json. Local editor, not a system-wide IME.'
+          if ($LASTEXITCODE) {throw 'Draft creation failed'}
