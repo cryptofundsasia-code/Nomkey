@@ -1,4 +1,4 @@
-# Nomkey · Bản thử nghiệm cho Windows
+# Nomkey 0.2 · Bản thử nghiệm cho Windows
 
 Long Ngo phát triển • MIT • WinForms tiếng Việt • Xử lý tại máy
 
@@ -21,9 +21,28 @@ Chọn Telex, VNI hoặc VIQR. Đặt con trỏ vào ô trên và gõ leex, le64
 
 Đặt bộ gõ ngoài ở chế độ tiếng Anh để tránh xử lý hai lần. Thêm âm ở words.tsv theo mẫu một âm viết thường, một Tab, các chữ cách nhau một dấu cách. Lưu UTF-8 và mở lại. Chữ hiếm cần phông hỗ trợ ký tự đó.
 
+## Chuyển chuỗi nhiều từ
+
+Dán chuỗi phím vào vùng văn bản phía dưới. Bôi đen phần muốn chuyển, hoặc bỏ chọn để xử lý cả văn bản. Chọn kiểu gõ rồi bấm **Chuyển đoạn**. Trong trình duyệt dùng **Hoàn tác** ngay sau khi chuyển. Trong WinForms dùng Ctrl+Z.
+
+| Kiểu | Chuỗi thử | Kết quả |
+|---|---|---|
+| Telex | Tooi yeeu tieengs Vieetj! | Tôi yêu tiếng Việt! |
+| VNI | To6i ye6u tie61ng Vie65t! | Tôi yêu tiếng Việt! |
+| VIQR | To^i ye^u tie^'ng Vie^.t! | Tôi yêu tiếng Việt! |
+
+* Bật **Dấu kiểu hoà** để gõ hoà, thuỷ. Tắt để gõ hòa, thủy.
+* Gõ boong để được bông, booong để được boong. Gõ huow để được huơ.
+* Nếu hai cách viết trùng phím, thêm dấu hai chấm ngay trước phím thanh tại nguyên âm cần đánh dấu. Telex giaj → giạ, gi:ja → gịa (chữ ị nhận dấu nặng). VNI dui:2 → duì. VIQR ia:? → iả.
+* Chỉ chuyển đoạn chứa chuỗi phím. Tiếng Anh, mã định danh và dấu câu VIQR có thể bị đổi ngoài ý muốn. Đầu ra đoạn là chữ Quốc ngữ. Chọn chữ Hán Nôm từng âm trong ô trên.
+
+## Nguồn dữ liệu
+
+Mã do Long Ngo phát triển theo MIT. Tệp words.tsv kết hợp priority.tsv với [Unihan kVietnamese 17.0.0](https://github.com/unicode-org/unicodetools/blob/main/unicodetools/data/ucd/17.0.0/Unihan/kVietnamese.txt). Giữ kèm [giấy phép Unicode-3.0](UNICODE-LICENSE.txt). Chạy node import-unihan.ts đường-dẫn-tới-kVietnamese.txt rồi node tools.ts để tái tạo. Sao lưu tùy chỉnh trước khi tạo lại. Xem [kết quả kiểm thử](TESTS.md) trong kho mã.
+
 ## Giới hạn
 
-Chỉ gõ trong cửa sổ riêng. Bảng mẫu 50 âm dùng để thử thao tác, cần đối chiếu văn cảnh khi chọn chữ. VNI là kiểu nhập số, đầu ra Unicode, chưa có bảng mã VNI-Windows cũ. Quy tắc dấu theo âm tiết có thể sai với từ ngoại ngữ, văn bản nhiều từ dán vào ô gõ, hoặc tổ hợp phím đặc biệt. Chọn Trực tiếp để giữ nguyên. Chưa có nhận giọng nói, tạo chữ, CVNSS4.0 hoặc bộ gõ toàn hệ thống. Xem SPEC.md trong kho mã để biết phạm vi đối chiếu.
+Chỉ gõ trong cửa sổ riêng. Bảng tra có 4.664 âm đọc, 8.313 chữ riêng biệt và 8.667 cặp âm với chữ. Cần đối chiếu văn cảnh khi chọn chữ. VNI là kiểu nhập số, đầu ra Unicode, chưa có bảng mã VNI-Windows cũ. Quy tắc dấu theo âm tiết có thể sai với từ ngoại ngữ, văn bản nhiều từ dán vào ô gõ, hoặc tổ hợp phím đặc biệt. Chọn Trực tiếp để giữ nguyên. Chưa có nhận giọng nói, tạo chữ, CVNSS4.0 hoặc bộ gõ toàn hệ thống. Xem SPEC.md trong kho mã để biết phạm vi đối chiếu.
 
 ## Phát triển và kiểm thử
 

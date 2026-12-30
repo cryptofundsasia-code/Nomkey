@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
+
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
@@ -23,7 +25,7 @@ class Nomkey : Form {
     }
     readonly Dictionary<string,string[]> words=new Dictionary<string,string[]>(StringComparer.OrdinalIgnoreCase);
     readonly ComboBox method=new ComboBox();
-    readonly CheckBox han=new CheckBox();
+    readonly CheckBox han=new CheckBox(), modern=new CheckBox{AutoSize=true,Checked=true,Text="Dấu kiểu hoà"};
     readonly TextBox input=new TextBox(), editor=new TextBox();
     readonly ListBox choices=new ListBox();
     readonly Label preview=new Label(), status=new Label();
@@ -59,7 +61,7 @@ class Nomkey : Form {
         method.SelectedIndex=0;
         han.Text="Hán Nôm  (Ctrl + Space)";
         han.AutoSize=true; han.Checked=true;
-        bar.Controls.AddRange(new Control[]{method,han,new Label{Text="Đầu ra Unicode",AutoSize=true,Padding=new Padding(10,4,0,0)}});
+        bar.Controls.AddRange(new Control[]{method,han,modern,new Label{Text="Unicode",AutoSize=true,Padding=new Padding(10,4,0,0)}});
         grid.Controls.Add(bar);
         input.Font=new Font("Segoe UI",16); input.Dock=DockStyle.Fill; input.MaxLength=64;
         grid.Controls.Add(input);
@@ -74,7 +76,7 @@ class Nomkey : Form {
         FlowLayoutPanel actions=new FlowLayoutPanel{Dock=DockStyle.Fill};
         actions.Controls.AddRange(new Control[]{
             ActionButton("Chèn chữ",delegate{Commit(true,"");}),
-            ActionButton("Xuống dòng",delegate{Commit(true,Environment.NewLine);}),
+            ActionButton("Chuyển đoạn",delegate{Try(ConvertSelection);}),
             ActionButton("Sao chép",delegate{Try(delegate{if(editor.TextLength>0){Clipboard.SetText(editor.Text);status.Text="Đã sao chép văn bản.";}});}),
             ActionButton("Lưu UTF-8",delegate{Try(delegate{
                 using(SaveFileDialog d=new SaveFileDialog{Filter="Văn bản (*.txt)|*.txt",FileName="Nomkey.txt"}){
@@ -83,7 +85,7 @@ class Nomkey : Form {
             });})
         });
         grid.Controls.Add(actions); status.Dock=DockStyle.Fill; grid.Controls.Add(status);
-        input.TextChanged+=UpdateView; method.SelectedIndexChanged+=UpdateView; han.CheckedChanged+=UpdateView;
+        modern.CheckedChanged+=UpdateView; input.TextChanged+=UpdateView; method.SelectedIndexChanged+=UpdateView; han.CheckedChanged+=UpdateView;
         choices.Click+=delegate{if(choices.SelectedIndex>=0)Commit(true,"");};
         Shown+=delegate{input.Focus();};
         FormClosing+=delegate(object sender,FormClosingEventArgs e){
@@ -92,12 +94,44 @@ class Nomkey : Form {
         UpdateView(null,EventArgs.Empty);
     }
     void Try(Action act){try{act();}catch(Exception e){MessageBox.Show(e.Message,"Nomkey");}}
+    static string ConvertText(string text,int mode){
+        if(mode==6)return text;
+        return Regex.Replace(text.Normalize(),@"\S+",delegate(Match token){
+            string chunk=token.Value;
+            if(Regex.IsMatch(chunk,@"@|://|^www\.|[\\/_]|\.[a-z]{2,}(?:$|[.,!?])",RegexOptions.IgnoreCase))return chunk;
+            string pattern=mode%3==2?@"[a-zA-Z][a-zA-Z^+('~`?.:]*":@"[a-zA-Z0-9:]+";
+            return Regex.Replace(chunk,pattern,delegate(Match hit){
+                string part=hit.Value;
+                int i=hit.Index,j=i+part.Length;
+                if(part.Length>64 || Char.IsDigit(part[0]) || (i>0 && Char.IsLetter(chunk[i-1])) ||
+                   (j<chunk.Length && Char.IsLetter(chunk[j])))return part;
+                if(mode%3==2 && Regex.IsMatch(part,@"['~`?.].*[?.]$"))
+                    return ConvertWord(part.Substring(0,part.Length-1),mode)+part[part.Length-1];
+                return ConvertWord(part,mode);
+            });
+        });
+    }
+    int Mode(){return method.SelectedIndex==3?6:method.SelectedIndex+(modern.Checked?3:0);}
+    void ConvertSelection(){
+        bool all=editor.SelectionLength==0;
+        string old=all?editor.Text:editor.SelectedText;
+        string next=ConvertText(old,Mode());
+        if(next==old){status.Text="Không có thay đổi.";return;}
+        if(all)editor.SelectAll();
+        editor.SelectedText=next;
+        editor.Modified=true;editor.Focus();status.Text="Đã chuyển đoạn sang Unicode. Ctrl+Z để hoàn tác.";
+    }
     void UpdateView(object sender,EventArgs e){
-        current=method.SelectedIndex==3?input.Text:ConvertWord(input.Text,method.SelectedIndex);
+        string raw=input.Text.Normalize();
+        current=Mode()==6?raw:ConvertWord(raw,Mode());
+        string other=Mode()==6?raw:ConvertWord(raw,(Mode()+3)%6);
         choices.Items.Clear();
         string[] list;
-        if(han.Checked && words.TryGetValue(current,out list)){
-            choices.Items.AddRange(list);choices.SelectedIndex=0;
+        if(han.Checked){
+            foreach(string key in new string[]{current,other})
+                if(words.TryGetValue(key,out list))
+                    foreach(string c in list) if(!choices.Items.Contains(c))choices.Items.Add(c);
+            if(choices.Items.Count>0)choices.SelectedIndex=0;
         }
         preview.Text=current==""?"Gõ một âm ở ô trên. Ví dụ lễ, phúc, lộc, thọ.":"Âm Việt     "+current+(han.Checked && choices.Items.Count==0?"     •     Chưa có chữ tương ứng":"");
         status.Text="Space chọn chữ    •    Enter giữ âm Việt    •    ↑ ↓ đổi chữ    •    Esc bỏ âm";
@@ -125,6 +159,7 @@ class Nomkey : Form {
             using(Nomkey app=new Nomkey()){
                 if(args.Length==1 && args[0]=="--test"){
                     if(ConvertWord("nguoi72",1)!="người" || ConvertWord("le^~",2)!="lễ")return 1;
+                    if(ConvertText("Tooi yeeu Tieengs Vieetj!",3)!="Tôi yêu Tiếng Việt!")return 1;
                     app.input.Text="leex"; app.Commit(true,"");
                     return app.editor.Text=="禮"?0:1;
                 }

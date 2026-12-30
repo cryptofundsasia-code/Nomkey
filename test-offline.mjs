@@ -21,3 +21,26 @@ raw.value='nam';update();press('ArrowDown');press(' ');
 assert.equal(editor.value,'禮禮禮男');
 `,{assert,document});
 console.log('432 vowel cases and simulated key events passed');
+const engine=html.split('<script>')[1].split('</script>')[0];
+const ctx={assert,document};
+runInNewContext(engine+'\nthis.convertWord=convert; this.bulkText=convertText;',ctx);
+const bulk=ctx.bulkText;
+for(const [s,m,w] of [
+ ['Tooi yeeu tieengs Vieetj!\nNguwowif Vieetj.',0,'Tôi yêu tiếng Việt!\nNgười Việt.'],
+ ['To6i ye6u tie61ng Vie65t!',1,'Tôi yêu tiếng Việt!'],
+ ["To^i ye^u tie^'ng Vie^.t!",2,'Tôi yêu tiếng Việt!'],
+ ['abc@example.org https://host.vn/vieetj 12345 😄',0,'abc@example.org https://host.vn/vieetj 12345 😄'],
+ ['người Việt  禮',0,'người Việt  禮'],
+ ['tieengs'.repeat(20),0,'tieengs'.repeat(20)],
+ ['gi:ja hoaf',0,'gịa hoà'],['aa',3,'aa']
+])assert.equal(bulk(s,m,true),w);
+assert.equal(bulk('Vieetj '.repeat(10000),0,true),'Việt '.repeat(10000));
+if(process.argv[2]){
+ const cases=readFileSync(process.argv[2],'utf8').trim().split(/\r?\n/);
+ for(const row of cases){
+  const [mode,s,w]=row.split(' ');
+  assert.equal(ctx.convertWord(s,+mode%3,+mode>=3),w,row);
+  assert.equal(bulk(s,+mode%3,+mode>=3),w,row);
+ }
+ console.log(cases.length,'offline single and batch checks passed');
+}

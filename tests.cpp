@@ -18,6 +18,9 @@ int main(){
     check(0,u"quas",u"quá"); check(0,u"giaf",u"già"); check(0,u"hoaf",u"hòa");
     check(0,u"tieengsz",u"tiêng"); check(0,u"ass",u"as"); check(1,u"123",u"123");
     check(1,u"d9u7o72ng",u"đường"); check(2,u"dda(.ng",u"đặng");
+    check(3,u"hoaf",u"hoà"); check(4,u"thuy3",u"thuỷ"); check(5,u"gi:.a",u"gịa");
+    check(3,u"boong",u"bông"); check(3,u"booong",u"boong"); check(3,u"huow",u"huơ");
+    check(3,u"gi:ja",u"gịa"); check(4,u"dui:2",u"duì"); check(5,u"ia:?",u"iả");
     for(int m=0;m<3;m++) for(int i=0;i<144;i++){
         std::u16string s(1,rows[i-i%6]);
         if(i%6) s+=tones[m*6+i%6];
@@ -25,15 +28,15 @@ int main(){
     }
     assert(compose(nullptr,0,0,buf,64)==-1);
     assert(compose(u"x",1,0,buf,0)==-1);
-    assert(compose(u"x",1,3,buf,1)==-1);
+    assert(compose(u"x",1,6,buf,1)==-1);
     assert(compose(u"x",65,0,buf,64)==-1);
     std::mt19937 rng(42);
-    for(int i=0;i<10000;i++){
+    for(int i=0;i<50000;i++){
         Unit s[64]; int len=rng()%65;
-        for(auto &c:s)c=(Unit)(32+rng()%100);
+        for(auto &c:s)c=(Unit)(32+rng()%65536);
         buf[len]=1234;
-        int n=compose(s,len,i%3,buf,len);
+        int n=compose(s,len,i%6,buf,len);
         assert(n>=0 && n<=len && buf[len]==1234);
     }
-    std::cout<<total<<" vectors, 4 bounds, 10000 random cases passed\n";
+    std::cout<<total<<" vectors, 4 bounds, 50000 random cases passed\n";
 }

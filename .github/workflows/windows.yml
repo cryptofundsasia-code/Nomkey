@@ -19,3 +19,16 @@ jobs:
           name: Nomkey-Windows
           path: dist/*
           if-no-files-found: error
+  corpus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools.ts --check
+      - run: g++ -O2 -std=c++17 -shared -fPIC core.cpp -o core-test.so
+      - run: python3 test-corpus.py
+      - run: node test-offline.mjs vectors.tmp
+      - run: g++ -O1 -Wall -Wextra -Werror -std=c++17 -fsanitize=address,undefined -no-pie tests.cpp -o /tmp/nomkey-test
+      - run: /tmp/nomkey-test

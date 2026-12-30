@@ -15,3 +15,11 @@ Nguồn đối chiếu là văn bản hướng dẫn và điều khoản, tên t
 SHA-256 của hai đầu vào tham chiếu
 99611fe8e8911fc9125bc7b286ce29fea889dfd994807d8a5225cd46a25ec5a0  HANOKEY.zip
 8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708  cvnss4_0_converter.pro.v5_0.audit_safe(1).js
+
+## Bản 0.2
+
+Chỉ số 0, 1, 2 giữ cách đặt dấu hòa, thủy. Chỉ số 3, 4, 5 dùng cùng phím với cách viết hoà, thuỷ. Một âm tối đa 64 đơn vị UTF-16. Dấu hai chấm đứng giữa nguyên âm và phím thanh chỉ định vị trí nhận dấu. Telex ooo cho oo. Cả hai giao diện gộp gợi ý của hai cách đặt dấu khi gõ bằng phím.
+
+Chuyển đoạn xử lý theo từng từ trong vùng chọn hoặc toàn bộ ô văn bản. Đầu vào Unicode được chuẩn hóa NFC, tách theo ký tự trắng rồi xử lý phần phím ASCII. Cố gắng giữ nguyên liên kết, email, chuỗi bắt đầu bằng số và các từ dài quá giới hạn. Không tự chọn chữ Hán cho cả đoạn vì có thể có nhiều đồng âm. VIQR dùng dấu câu làm phím nên cần kiểm tra kết quả.
+
+Dữ liệu âm đọc được bổ sung từ Unihan 17.0.0 sau bản đầu. Dữ liệu Unicode có giấy phép riêng trong UNICODE-LICENSE.txt. Quy tắc xử lý vẫn do Nomkey triển khai độc lập.

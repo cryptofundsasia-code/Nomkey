@@ -26,11 +26,11 @@ console.log(entries.size+' readings validated');
 // Produce a self-contained offline tester from the same source subset.
 const js=managed.replace('public static','static').replaceAll(/static (?:int|char) (\w+)\((.*?)\)/g,
   (_,name:string,args:string)=>'function '+name+'('+args.replace(/\b(?:char\[\]|char|int|string) /g,'')+')')
-  .replaceAll('const string ','const ').replaceAll('(char)','')
+  .replaceAll('const string ','const ').replaceAll('(char)192',"'À'").replaceAll('(char)7929',"'ỹ'").replaceAll('(char)','')
   .replaceAll(/\b(int|char|bool) /g,'let ').replaceAll('.Length','.length')
   .replace('c+32','c.toLowerCase()').replace('0x111',"'đ'").replace('0x110',"'Đ'")
   .replace('p/6%12','Math.floor(p/6)%12');
-const template=read('offline.template.html');
+const template=read('offline.template.html').replace('__LICENSE__',()=>read('UNICODE-LICENSE.txt').replaceAll('&','&amp;').replaceAll('<','&lt;'));
 const html=template.replace('/*ENGINE*/',()=>js).replace('/*WORDS*/',()=>JSON.stringify([...entries].map(([k,v])=>[k,v.split(' ')])));
 if(process.argv.includes('--check')){
   if(read('Nomkey.html')!==html) throw Error('Regenerate offline tester');

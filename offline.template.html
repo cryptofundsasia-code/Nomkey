@@ -17,15 +17,16 @@ p{font-size:14px;color:#536785}label{font-weight:600}small{font-size:14px}
 </style>
 <main><article><header><h1>Nomkey</h1><small>Unicode · Ngoại tuyến</small></header>
 <section><nav><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option></select>
+<label><input id="modern" type="checkbox" checked> Dấu kiểu hoà</label>
 <label><input id="han" type="checkbox" checked> Hán Nôm</label></nav>
 <label for="raw">Gõ một âm tiết</label>
 <input type="text" maxlength="64" id="raw" autofocus autocomplete="off" spellcheck="false" placeholder="Thử leex">
 <output id="result" aria-live="polite"></output><div id="choice"></div>
 <div><button id="insert">Chèn chữ</button><button id="keep">Giữ âm Việt</button></div>
 <p>Space chọn chữ · ↑ ↓ đổi gợi ý · Enter giữ âm Việt · Esc bỏ âm · Ctrl + Space đổi chế độ</p>
-<label for="editor">Văn bản</label><textarea id="editor" rows="5" spellcheck="false"></textarea>
-<div><button id="copy">Sao chép</button><button id="save">Lưu UTF-8</button><small id="notice" role="status"></small></div></section></article>
-<footer>Long Ngo · MIT · 50 âm mẫu</footer></main>
+<label for="editor">Văn bản</label><p>Dán chuỗi phím vào đây rồi chọn Chuyển đoạn gõ. Bôi đen để chỉ xử lý một phần.</p><textarea id="editor" rows="5" spellcheck="false"></textarea>
+<div><button id="bulk">Chuyển đoạn gõ</button><button id="undo" disabled>Hoàn tác</button><button id="copy">Sao chép</button><button id="save">Lưu UTF-8</button><small id="notice" role="status"></small></div></section></article>
+<footer>Long Ngo · MIT · <span id="count"></span> âm tra cứu · <a href="#license">Unicode-3.0</a></footer><details id="license"><summary>Giấy phép dữ liệu Unihan</summary><pre style="white-space:pre-wrap">__LICENSE__</pre></details></main>
 <script>
 'use strict';
 /*ENGINE*/
@@ -40,19 +41,50 @@ function draw(){
     b.onclick=()=>commit(s); return b;
   }));
 }
+$('count').textContent=dict.size;
+$('modern').checked=true;
+function convert(s,m,modern){
+  if(m===3)return s;
+  const a=Array(64),n=compose(s,s.length,m+(modern?3:0),a,64);
+  return n<0?s:a.slice(0,n).join('');
+}
+function convertText(text,m,modern){
+  if(m===3)return text;
+  return text.normalize().replace(/\S+/gu,chunk=>{
+    if(/@|:\/\/|^www\.|[\\/_]|\.[a-z]{2,}(?:$|[.,!?])/i.test(chunk))return chunk;
+    const pattern=m===2?/[a-zA-Z][a-zA-Z^+('~`?.:]*/g:/[a-zA-Z0-9:]+/g;
+    return chunk.replace(pattern,(part,i)=>{
+      const before=chunk[i-1]||'',after=chunk[i+part.length]||'';
+      if(part.length>64 || /^\d/.test(part) || /\p{L}/u.test(before+after))return part;
+      if(m===2 && /[?.]$/.test(part) && /['~`?.]/.test(part.slice(0,-1)))return convert(part.slice(0,-1),m,modern)+part.slice(-1);
+      return convert(part,m,modern);
+    });
+  });
+}
+let snapshot=null;
+$('bulk').onclick=()=>{
+ const s=editor.value,a=editor.selectionStart,b=editor.selectionEnd;
+ const from=a===b?0:a,to=a===b?s.length:b;
+ const next=convertText(s.slice(from,to),method.selectedIndex,$('modern').checked);
+ if(next===s.slice(from,to)){$('notice').textContent='Không có thay đổi';return}
+ snapshot=s;editor.setRangeText(next,from,to,'select');$('undo').disabled=false;
+ $('notice').textContent='Đã chuyển sang Unicode';
+};
+$('undo').onclick=()=>{if(snapshot!==null)editor.value=snapshot;editor.oninput()};
+editor.oninput=()=>{snapshot=null;$('undo').disabled=true;$('notice').textContent=''};
 function update(){
-  const m=method.selectedIndex, a=Array(64), s=raw.value;
+  const m=method.selectedIndex,s=raw.value.normalize();
   raw.placeholder=['Thử leex','Thử le64','Thử le^~','Thử lễ'][m];
-  const n=compose(s,s.length,m,a,64);
-  word=n<0?s:a.slice(0,n).join('');
-  list=han.checked?dict.get(word.toLowerCase())||[]:[];
+  word=convert(s,m,$('modern').checked);
+  const other=convert(s,m,!$('modern').checked);
+  list=han.checked?[...new Set([...(dict.get(word.toLowerCase())||[]),...(dict.get(other.toLowerCase())||[])])]:[];
   selected=0; $('result').textContent=word||'…'; draw(); $('notice').textContent='';
 }
 function commit(s){
-  editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');
+  editor.oninput(); editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');
   raw.value=''; update(); raw.focus();
 }
-raw.oninput=update; method.onchange=han.onchange=()=>{update();raw.focus()};
+raw.oninput=update; method.onchange=$('modern').onchange=han.onchange=()=>{update();raw.focus()};
 $('keep').onclick=()=>commit(word); $('insert').onclick=()=>commit(list[selected]||word);
 raw.onkeydown=e=>{
   if(e.isComposing)return;
