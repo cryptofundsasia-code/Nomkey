@@ -11,6 +11,13 @@ try{
   await page.fill('#raw','vieejt nam');
   await page.click('#choice button');
   assert.equal(await page.inputValue('#editor'),'越南');
+  for(const [label,key] of [['Cangjie','AB'],['Wubi 86','jeg'],['Song phím','mk']]){
+   await page.selectOption('#mode',{label});
+   await page.fill('#raw',key);
+   await page.locator('#raw').press('Enter');
+   assert((await page.inputValue('#editor')).endsWith('明'));
+  }
+  await page.click('#pad summary');
   for(const key of ['compose','lookup','compare','book']){
    await page.click('nav a[href="#'+key+'"]');
    if(key==='lookup')await page.fill('#query','越南');

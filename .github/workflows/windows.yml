@@ -117,6 +117,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $assets=@(Get-ChildItem out -File | ForEach-Object FullName)
-          if ($assets.Count -ne 6) {throw 'Unexpected release files'}
-          gh release create v0.4.0 @assets --draft --target $env:GITHUB_SHA --repo $env:GITHUB_REPOSITORY --title 'Nomkey 0.4.0 · Windows' --notes 'Long Ngo · MIT. Windows x86/x64, .NET Framework 4.8. Verify SHA256SUMS.txt, Authenticode and Nomkey-QA.json. Local editor, not a system-wide IME.'
+          if ($assets.Count -ne 7) {throw 'Unexpected release files'}
+          gh release create v0.5.0 @assets --draft --target $env:GITHUB_SHA --repo $env:GITHUB_REPOSITORY --title 'Nomkey 0.5.0 · Windows' --notes 'Long Ngo · MIT. Windows x86/x64, .NET Framework 4.8. Verify SHA256SUMS.txt, Authenticode and Nomkey-QA.json. Local editor, not a system-wide IME.'
           if ($LASTEXITCODE) {throw 'Draft creation failed'}

@@ -11,8 +11,37 @@ using System.Collections.Generic;
 [assembly: System.Reflection.AssemblyTitle("Nomkey")]
 [assembly: System.Reflection.AssemblyCompany("Long Ngo")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright © 2026 Long Ngo · MIT")]
-[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
 class Nomkey : Form {
+    readonly Dictionary<string,string> codes=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+    bool IsCode { get { return method.SelectedIndex>=4; } }
+    void LoadCodes(){
+        using(Stream stream=typeof(Nomkey).Assembly.GetManifestResourceStream("codes.tsv"))
+        using(StreamReader reader=new StreamReader(stream,Encoding.UTF8)){
+            string row;
+            while((row=reader.ReadLine())!=null){
+                string[] pair=row.Split('\t');
+                codes.Add(pair[0],pair[1]);
+            }
+        }
+    }
+    void ShowCode(string raw){
+        int mode=method.SelectedIndex-4;
+        string[] samples={"AB → 明, ETLO → 漢","JEG → 明, KHK → 中","MK → 明, VS → 中"};
+        current=raw.Trim();
+        choices.Items.Clear();
+        string chars;
+        if(codes.TryGetValue("cws"[mode]+current,out chars)){
+            choices.BeginUpdate();
+            try{
+                var it=System.Globalization.StringInfo.GetTextElementEnumerator(chars);
+                while(it.MoveNext())choices.Items.Add(it.GetTextElement());
+                if(choices.Items.Count>0)choices.SelectedIndex=0;
+            }finally{choices.EndUpdate();}
+        }
+        preview.Text=current==""?samples[mode]:current.ToUpperInvariant()+"   ·   "+choices.Items.Count+" chữ";
+        status.Text="Space / Enter chọn chữ    •    ↑ ↓ đổi chữ    •    Shift+Enter giữ mã    •    Esc bỏ mã";
+    }
     static IEnumerable<string> ReadWords(){
 #if PORTABLE
         using(Stream stream=typeof(Nomkey).Assembly.GetManifestResourceStream("words.tsv"))
@@ -72,7 +101,8 @@ class Nomkey : Form {
         grid.Controls.Add(new Label{Text="  Nomkey     /     Soạn tiếng Việt và Hán Nôm",Dock=DockStyle.Fill,Font=new Font("Segoe UI",16,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft,BackColor=blue,ForeColor=Color.White});
         FlowLayoutPanel bar=new FlowLayoutPanel{Dock=DockStyle.Fill};
         method.DropDownStyle=ComboBoxStyle.DropDownList;
-        method.Items.AddRange(new object[]{"Telex","VNI","VIQR","Trực tiếp"});
+        method.Items.AddRange(new object[]{"Telex","VNI","VIQR","Trực tiếp","Cangjie","Wubi 86","Song phím"});
+        LoadCodes();
         method.SelectedIndex=0;
         han.Text="Hán Nôm  (Ctrl + Space)";
         han.AutoSize=true; han.Checked=true;
@@ -128,6 +158,7 @@ class Nomkey : Form {
     }
     int Mode(){return method.SelectedIndex==3?6:method.SelectedIndex+(modern.Checked?3:0);}
     void ConvertSelection(){
+        if(IsCode){status.Text="Chuyển đoạn chỉ dùng cho Telex, VNI và VIQR.";return;}
         bool all=editor.SelectionLength==0;
         string old=all?editor.Text:editor.SelectedText;
         string next=ConvertText(old,Mode());
@@ -138,6 +169,8 @@ class Nomkey : Form {
     }
     void UpdateView(object sender,EventArgs e){
         string raw=input.Text.Normalize();
+        han.Enabled=modern.Enabled=!IsCode;
+        if(IsCode){ShowCode(raw);return;}
         current=Mode()==6?raw:ConvertWord(raw,Mode());
         string other=Mode()==6?raw:ConvertWord(raw,(Mode()+3)%6);
         choices.Items.Clear();
@@ -152,13 +185,16 @@ class Nomkey : Form {
         status.Text="Space chọn chữ    •    Enter giữ âm Việt    •    ↑ ↓ đổi chữ    •    Esc bỏ âm";
     }
     void Commit(bool choose,string tail){
+        if(IsCode && choose && choices.SelectedIndex<0){status.Text="Chưa khớp mã. Shift+Enter để giữ mã.";return;}
         editor.SelectedText=(choose && choices.SelectedItem!=null ? choices.SelectedItem.ToString():current)+tail;
         editor.Modified=true; editor.ScrollToCaret(); input.Clear(); input.Focus();
     }
     protected override bool ProcessCmdKey(ref Message msg,Keys key){
-        if(key==(Keys.Control|Keys.Space)){han.Checked=!han.Checked;input.Focus();return true;}
+        if(!IsCode && key==(Keys.Control|Keys.Space)){han.Checked=!han.Checked;input.Focus();return true;}
         if(input.Focused){
             if(key==Keys.Escape){input.Clear();return true;}
+            if(IsCode && key==(Keys.Shift|Keys.Enter)){Commit(false,"");return true;}
+            if(IsCode && (key==Keys.Enter||key==Keys.Space)){Commit(true,"");return true;}
             if(key==Keys.Space){Commit(true,choices.SelectedIndex<0?" ":"");return true;}
             if(key==Keys.Enter){Commit(false,current==""?Environment.NewLine:"");return true;}
             if((key==Keys.Down || key==Keys.Up) && choices.Items.Count>0){
@@ -183,7 +219,13 @@ class Nomkey : Form {
                     if(ConvertWord("nguoi72",1)!="người" || ConvertWord("le^~",2)!="lễ")return 1;
                     if(ConvertText("Tooi yeeu Tieengs Vieetj!",3)!="Tôi yêu Tiếng Việt!")return 1;
                     app.input.Text="leex"; app.Commit(true,"");
-                    return app.editor.Text=="禮"?0:1;
+                    string[] keys={"AB","jeg","mk"};
+                    for(int i=0;i<keys.Length;i++){
+                        app.method.SelectedIndex=i+4;
+                        app.input.Text=keys[i];
+                        app.Commit(true,"");
+                    }
+                    return app.editor.Text=="禮明明明"?0:1;
                 }
                 Application.Run(app);
             }

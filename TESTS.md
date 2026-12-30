@@ -33,3 +33,7 @@ g++ -O1 -Wall -Wextra -Werror -std=c++17 -fsanitize=address,undefined -no-pie te
 ## Web 0.3
 
 Chạy node tools.ts --check rồi node test-offline.mjs. Kiểm tra mọi cặp trong phrases.tsv theo từng chữ, tra ngược, nhập bốn chế độ, nhập TSV lỗi, chọn gợi ý, đối chiếu và lưu chữ bằng DOM mô phỏng. Tác vụ layout chạy test-layout.mjs với Chromium tại chiều rộng 320, 390, 768, 1024 và 1440 px. Tác vụ này ngắt tải phông bên ngoài để thử phông dự phòng.
+
+## Bộ mã 0.5
+
+Kiểm tra cấu trúc 49.206 mã trong codes.tsv, khớp danh sách ứng viên cả chữ hoa và tra ngược từng ký tự. Thử các phím chọn, phân trang, mã không hợp lệ và chèn 明 bằng ba chế độ. Đây là kiểm tra tính nhất quán theo bảng dữ liệu, chưa xác nhận độc lập từng âm hoặc thứ tự thông dụng. Kiểm thử EXE --test bổ sung AB, JEG, MK. Kiểm tra giao diện Chromium được khai báo trong test-layout.mjs.

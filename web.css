@@ -34,3 +34,10 @@ footer{padding:19px 0}footer button{background:none;border:none;color:var(--blue
 @media print{header,main,dialog{display:none!important}#paper{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font-size:20pt;color:black}body{background:white}#paper.vertical{height:90vh;max-height:none}}
 .line>*{min-width:0}.desk,article{overflow-wrap:anywhere}
 @media(max-width:480px){.banner svg{width:65%;opacity:.38}.banner p{max-width:78%}.grid{grid-template-columns:minmax(0,1fr)}.tools{gap:8px}.tools select{padding:9px}.toolbar button{flex-grow:1}}
+.cards button small{display:block;font:500 13px/1.4 "Be Vietnam Pro",sans-serif;color:var(--ink);background:#f4f8fe;border-radius:5px;margin-top:3px}
+.paging{justify-content:center}.paging small{min-width:65px;text-align:center}
+#mode{max-width:100%}#result{min-width:0}
+#pad summary{font-size:14px;cursor:pointer;color:var(--blue);padding:8px 0}
+#padKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:5px;margin-top:10px}
+#padKeys button{padding:4px 1px;line-height:1.25;font-weight:600}
+#padKeys small{display:block;overflow-wrap:anywhere;font-size:12px;font-weight:400}

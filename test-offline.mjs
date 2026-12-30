@@ -52,6 +52,22 @@ go('compare');$('samplePair').click();assert.equal(lines.length,3);
 go('lookup');$('query').value='漢喃';search();assert.equal(hits[0][0],'từ riêng');assert(hits.some(x=>x[0]==='hán nôm'));
 go('compose');assert(!$('compose').hidden);
 assert.equal(safeCell('=1+1'),"'=1+1");
+for(const [m,key,expected] of [[4,'AB','明'],[4,'etlo','漢'],[5,'JeG','明'],[5,'khk','中'],[6,'mk','明'],[6,'vs','中']]){
+ method.selectedIndex=m;raw.value=key;update();
+ assert.equal(list[0],expected);
+ press(' ');assert(editor.value.endsWith(expected));
+}
+raw.value='mk';update();assert(list.length>9);press('PageDown');assert.equal(selected,9);
+press('PageUp');assert.equal(selected,0);
+raw.value='mk?';update();assert.equal(list.length,0);
+assert(codesOf('明').includes('Cangjie AB'));assert(codesOf('明').includes('Wubi 86 JE / JEG'));
+assert(codesOf('明').includes('Song phím MK'));
+assert.equal(byCode.size,49206);
+for(const [key,chars] of byCode){
+ const [mode,code]=['cws'.indexOf(key[0])+4,key.slice(1)];
+ assert.equal(codeList(mode,code.toUpperCase()).join(''),chars);
+ for(const c of chars)assert(byGlyph.get(c).includes(key));
+}
 for(const [key,chars] of pairs)for(const value of chars)assert(reverse.get(value).includes(key));
 `,ctx);
 console.log('Input, navigation, lookup, comparison, personal dictionary and phrase checks passed');

@@ -37,11 +37,19 @@ for(const line of read('phrases.tsv').trim().split('\n')){
  if(phrases.has(key)||tokens.length<2||chars.some(v=>[...v].length!==tokens.length||[...v].some((x,i)=>!entries.get(tokens[i])?.includes(x))))throw Error(line);
  phrases.set(key,chars);
 }
-const licenses=['LICENSE','RIME-LICENSE.txt','UNICODE-LICENSE.txt'].map(read).join('\n\n');
+const codes=read('codes.tsv').trim();
+const seen=new Set<string>();
+for(const line of codes.split('\n')){
+ const [k,v,...rest]=line.split('\t');
+ if(rest.length||seen.has(k)||!/^(c[a-z]{1,5}|w[a-y]{1,4}|s[a-z]{2})$/.test(k)||!v||!/^\p{Script=Han}+$/u.test(v)||new Set(v).size!==[...v].length)throw Error('Invalid input code '+k);
+ seen.add(k);
+}
+console.log(seen.size+' input codes validated');
+const licenses=['LICENSE','WUBI-LICENSE.txt','RIME-LICENSE.txt','UNICODE-LICENSE.txt'].map(read).join('\n\n');
 const template=read('offline.template.html').replace('__LICENSE__',()=>licenses.replaceAll('&','&amp;').replaceAll('<','&lt;'));
 const html=template.replace('/*ENGINE*/',()=>js).replace('/*WORDS*/',()=>JSON.stringify([...entries].map(([k,v])=>[k,v.split(' ')])))
  .replace('/*PHRASES*/',()=>JSON.stringify(read('phrases.tsv').trim())+`.split('\\n').map(row=>{const [k,v]=row.split('\\t');return [k,v.split(' ')]})`)
- .replace('/*CSS*/',()=>read('web.css')).replace('/*APP*/',()=>read('web.js'));
+ .replace('/*CSS*/',()=>read('web.css')).replace('/*CODES*/',()=>JSON.stringify(codes)).replace('/*APP*/',()=>read('web.js'));
 for(const path of ['Nomkey.html','index.html']){
  if(process.argv.includes('--check')){
   if(read(path)!==html)throw Error('Regenerate '+path);

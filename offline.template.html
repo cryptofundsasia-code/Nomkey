@@ -26,15 +26,17 @@
 <section id="compose" class="page split">
 <article>
 <h2><i>01</i> Bộ gõ</h2>
-<div class="tools"><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option></select>
+<div class="tools"><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option><option>Cangjie</option><option>Wubi 86</option><option>Song phím</option></select>
 <label><input id="han" type="checkbox" checked> Hán Nôm</label><label><input id="modern" type="checkbox" checked> Dấu kiểu hoà</label></div>
-<label for="raw">Âm hoặc cụm từ</label>
+<label id="rawLabel" for="raw">Âm hoặc cụm từ</label>
 <input type="text" id="raw" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Thử vieejt nam hoặc Việt Nam">
 <div class="row tips" id="examples"></div>
+<details id="pad" hidden><summary>Bàn phím mã và gợi nhớ phím</summary><div id="padKeys"></div></details>
 <div class="line"><strong id="result" aria-live="polite"></strong><small id="total"></small></div>
 <div id="choice" class="cards"></div>
+<div class="row paging" id="pages" hidden><button id="prev">← Trước</button><small id="pageNumber"></small><button id="next">Sau →</button></div>
 <div class="row"><button class="primary" id="insert">Chèn chữ</button><button id="keep">Giữ âm Việt</button><button id="star">☆ Lưu chữ</button></div>
-<p class="hint">Enter chèn chữ · ↑ ↓ đổi gợi ý · Esc xoá âm<br>Nhập dấu cách giữa các âm để tìm cụm từ.</p>
+<p class="hint" id="keyHelp">Enter chèn chữ · ↑ ↓ đổi gợi ý · Esc xoá âm<br>Nhập dấu cách giữa các âm để tìm cụm từ.</p>
 </article>
 <article class="desk">
 <div class="line"><h2><i>02</i> Bản thảo</h2><small id="length">0 ký tự</small></div>
@@ -58,14 +60,16 @@
 <p class="hint">Mỗi dòng gồm âm đọc, một Tab và một chữ hoặc cụm chữ. Tối đa 2.000 mục. Chỉ nhập dữ liệu bạn có quyền sử dụng.</p>
 <div id="flash" hidden></div><div id="saved" class="grid"></div></article></section>
 <div id="notice" role="status"></div>
-<footer><span>Long Ngo · Nomkey 0.3 · MIT</span><button id="licenses">Dữ liệu và giấy phép</button><a href="https://github.com/cryptofundsasia-code/Nomkey">GitHub ↗</a></footer>
+<footer><span>Long Ngo · Nomkey 0.5 · MIT</span><button id="licenses">Dữ liệu và giấy phép</button><a href="https://github.com/cryptofundsasia-code/Nomkey">GitHub ↗</a></footer>
 </main>
 <dialog id="guide"><form method="dialog"><button>Đóng</button></form>
 <h2>Gõ thử trong một phút</h2><p>Chọn Telex và nhập <b>vieejt nam</b>, VNI nhập <b>vie65t nam</b>, hoặc VIQR nhập <b>vie^.t nam</b>. Chạm 越南 để chèn. Để gõ tiếng Việt bằng bàn phím hệ thống, chọn Trực tiếp.</p>
 <p>Enter chọn gợi ý. Shift + Enter giữ âm Việt. Ctrl + Space bật hoặc tắt Hán Nôm. Trong bản thảo, chọn vùng phím cần chuyển rồi bấm Chuyển đoạn. Bỏ chọn để xử lý cả đoạn. Hãy kiểm tra dấu câu VIQR và từ nước ngoài.</p>
+<p><b>Cangjie</b> dùng mã hình chữ của Unihan. Ví dụ A (日) + B (月) gõ AB để chọn 明. <b>Wubi 86</b> hỗ trợ mã đơn và mã rút gọn, ví dụ JEG → 明. <b>Song phím (Shuangpin)</b> dùng âm Quan thoại không thanh theo bố cục gần Xiaohe, ví dụ m + ing → MK. Không dùng âm Việt trong chế độ này.</p>
+<p>Nhập một mã rồi chọn chữ. Dùng ← Trước và Sau → hoặc Page Up và Page Down để xem nhóm tiếp theo. Tra một chữ trong Tra cứu để học mã. Shift + Enter giữ chuỗi phím gốc.</p>
 <p>Tra cứu cho biết âm đọc khả dĩ, chưa phân giải nghĩa theo ngữ cảnh. Các cụm được đối chiếu từng chữ. Nếu gặp ô vuông, cài phông hỗ trợ chữ Nôm như Nom Na Tong. Bản thảo chỉ ở bộ nhớ tạm đến khi bạn tải tệp.</p></dialog>
 <dialog id="credits"><form method="dialog"><button>Đóng</button></form><h2>Nguồn dữ liệu</h2>
-<p>Unihan 17.0 · 4.664 âm đọc · 8.313 chữ. Cụm từ chọn lọc từ <a href="https://github.com/nomnaviet/rime-nom-viet">Nôm Na Việt</a>. Google Fonts cung cấp Be Vietnam Pro và Noto Serif TC khi có mạng. Nội dung soạn thảo được xử lý tại máy.</p>
+<p>Dữ liệu Wubi 86 đơn tự được lọc từ <a href="https://github.com/KyleBing/rime-wubi86-jidian">Kyle Bing · MIT</a>. Cangjie và âm Quan thoại từ Unihan 17.0 · 4.664 âm đọc · 8.313 chữ. Cụm từ chọn lọc từ <a href="https://github.com/nomnaviet/rime-nom-viet">Nôm Na Việt</a>. Google Fonts cung cấp Be Vietnam Pro và Noto Serif TC khi có mạng. Nội dung soạn thảo được xử lý tại máy.</p>
 <pre>__LICENSE__</pre></dialog>
 <div id="paper" class="han"></div>
 <script>
@@ -73,5 +77,6 @@
 /*ENGINE*/
 const dict=new Map(/*WORDS*/);
 const pairs=new Map(/*PHRASES*/);
+const codeRows=/*CODES*/;
 /*APP*/
 </script></body></html>

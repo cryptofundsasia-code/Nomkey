@@ -7,7 +7,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo='cryptofundsasia-code/Nomkey'
-$tag='v0.4.0'
+$tag='v0.5.0'
 $root=(Resolve-Path -LiteralPath $Folder).Path
 $report=[ordered]@{tag=$tag;commit=$Commit;time=[DateTime]::UtcNow.ToString('o');result='INCOMPLETE';verification='PENDING';chrome='PENDING';defender='PENDING';office='PENDING'}
 $reportFile=Join-Path $root 'Nomkey-QA.json'
@@ -29,7 +29,7 @@ function Confirm-Assets($draft,$names){
     if($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$local"){throw "Remote asset mismatch: $name"}
  }
 }
-$names=@('Nomkey-x64.exe','Nomkey-x86.exe','LICENSE','UNICODE-LICENSE.txt','SHA256SUMS.txt','Build.json')
+$names=@('Nomkey-x64.exe','Nomkey-x86.exe','LICENSE','UNICODE-LICENSE.txt','WUBI-LICENSE.txt','SHA256SUMS.txt','Build.json')
 try{
  $draft=Get-Draft
  Confirm-Assets $draft $names

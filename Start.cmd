@@ -8,7 +8,7 @@ if not exist "%CSC%" (
   pause
   exit /b 1
 )
-"%CSC%" /nologo /codepage:65001 /target:winexe /platform:anycpu /optimize+ /out:Nomkey.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll Nomkey.cs Engine.cs
+"%CSC%" /nologo /codepage:65001 /target:winexe /platform:anycpu /optimize+ /out:Nomkey.exe /resource:codes.tsv,codes.tsv /resource:WUBI-LICENSE.txt,WUBI-LICENSE.txt /r:System.Windows.Forms.dll /r:System.Drawing.dll Nomkey.cs Engine.cs
 if errorlevel 1 goto failed
 start "" /wait "%CD%\Nomkey.exe" --test
 if errorlevel 1 goto failed

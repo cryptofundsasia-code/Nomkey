@@ -23,3 +23,7 @@ Chỉ số 0, 1, 2 giữ cách đặt dấu hòa, thủy. Chỉ số 3, 4, 5 dù
 Chuyển đoạn xử lý theo từng từ trong vùng chọn hoặc toàn bộ ô văn bản. Đầu vào Unicode được chuẩn hóa NFC, tách theo ký tự trắng rồi xử lý phần phím ASCII. Cố gắng giữ nguyên liên kết, email, chuỗi bắt đầu bằng số và các từ dài quá giới hạn. Không tự chọn chữ Hán cho cả đoạn vì có thể có nhiều đồng âm. VIQR dùng dấu câu làm phím nên cần kiểm tra kết quả.
 
 Dữ liệu âm đọc được bổ sung từ Unihan 17.0.0 sau bản đầu. Dữ liệu Unicode có giấy phép riêng trong UNICODE-LICENSE.txt. Quy tắc xử lý vẫn do Nomkey triển khai độc lập.
+
+## Bộ mã 0.5
+
+codes.tsv có hai cột. Khóa gồm tiền tố c, w hoặc s và mã thường, giá trị là chuỗi chữ theo thứ tự gợi ý. Mỗi ứng viên là một điểm mã Unicode. Web và Windows dùng chung bảng, tách theo ký tự Unicode, không cắt đôi cặp surrogate. Tra chính xác mỗi mã, không tự chèn khi không khớp. Chỉ nhập từng chữ trong ba chế độ này. Mã không truyền vào hàm chuyển thanh tiếng Việt.

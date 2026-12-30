@@ -76,6 +76,31 @@ function diffParts(left,right){
 function reading(s,m,modern){
  return s.normalize().trim().split(/\s+/).map(x=>m===3||/[^\x00-\x7f]/.test(x)?x:convert(x,m,modern)).join(' ');
 }
+const schemes=[
+ {prefix:'c',label:'Cangjie',max:5,examples:['AB','ETLO','GOIV','RJBJ'],help:'Ghép bộ theo hình chữ. A = 日, B = 月, AB = 明.'},
+ {prefix:'w',label:'Wubi 86',max:4,examples:['JEG','KHK','IAKW','FMUF'],help:'Nhập mã Wubi 86 đầy đủ hoặc rút gọn. JE và JEG đều có chữ 明.'},
+ {prefix:'s',label:'Song phím',max:2,examples:['MK','VS','NI','HC'],help:'Shuangpin theo âm Quan thoại không thanh, gần Xiaohe. Ví dụ míng → MK, zhōng → VS.'}
+];
+const byCode=new Map(),byGlyph=new Map();
+function buildCodes(){
+ if(byCode.size)return;
+ for(const line of codeRows.split('\n')){
+  const [key,value]=line.split('\t');byCode.set(key,value);
+  for(const ch of value)addIndex(byGlyph,ch,key);
+ }
+}
+function codesOf(g){
+ buildCodes();
+ return schemes.map(({prefix,label})=>{
+  const xs=(byGlyph.get(g)||[]).filter(x=>x[0]===prefix).map(x=>x.slice(1).toUpperCase());
+  return xs.length?label+' '+xs.join(' / '):'';
+ }).filter(Boolean).join(' · ');
+}
+function codeList(m,s){
+ const key=s.trim().toLowerCase(),scheme=schemes[m-4];
+ if(!scheme||!/^[a-z]+$/.test(key)||key.length>scheme.max)return [];
+ buildCodes();return [...(byCode.get(scheme.prefix+key)||'')];
+}
 // Browser bindings
 const $=id=>document.getElementById(id);
 const raw=$('raw'),editor=$('editor'),method=$('mode'),han=$('han'),modern=$('modern');
@@ -132,47 +157,97 @@ $('undo').onclick=()=>{
  if(!snapshot)return;
  const [s,a,b]=snapshot;editor.value=s;editor.setSelectionRange(a,b);snapshot=null;dirty=true;count();
 };
-let word='',list=[],selected=0;
+let word='',list=[],selected=0,shownMode=-1;
+const pageSize=9;
 function draw(){
- $('choice').replaceChildren(...list.map((s,i)=>{
+ const codeMode=method.selectedIndex>=4;
+ const offset=selected-selected%pageSize;
+ $('choice').replaceChildren(...list.slice(offset,offset+pageSize).map((s,i)=>{
   const b=button(s,()=>commit(s));b.title=hex(s);
-  b.className=i===selected?'active':'';b.setAttribute('aria-pressed',String(i===selected));
+  if(codeMode){
+   const label=(reverse.get(s)||[]).slice(0,2).join(', ')||hex(s);
+   b.append(node('small',label));b.setAttribute('aria-label',s+' '+label);
+  }
+  b.className=i+offset===selected?'active':'';b.setAttribute('aria-pressed',String(i+offset===selected));
   return b;
  }));
- $('star').disabled=!list.length;
- $('insert').disabled=!word;
+ $('pages').hidden=list.length<=pageSize;
+ $('prev').disabled=offset===0;$('next').disabled=offset+pageSize>=list.length;
+ $('pageNumber').textContent=(1+offset/pageSize)+' / '+Math.ceil(list.length/pageSize);
+ $('star').disabled=!list.length||(codeMode&&!reverse.has(list[selected]));
+ $('insert').disabled=codeMode?!list.length:!word;
  $('keep').disabled=!word;
 }
+function turn(delta){
+ const at=selected-selected%pageSize+delta*pageSize;
+ if(at>=0&&at<list.length){selected=at;draw();$('choice').scrollTop=0}
+}
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 function update(){
- const m=method.selectedIndex;
- raw.placeholder=['Thử vieejt nam hoặc Việt Nam','Thử vie65t nam','Thử vie^.t nam','Thử Việt Nam'][m];
- word=reading(raw.value,m,modern.checked);
- const other=reading(raw.value,m,!modern.checked);
- list=han.checked?[...new Set([...candidates(keyOf(word)),...candidates(keyOf(other))])]:[];
- selected=0;
- $('result').textContent=word||'Gợi ý mặt chữ';
- $('total').textContent=!word?'':!han.checked?'Quốc ngữ':list.length?list.length+' cách viết':'Chưa có chữ tương ứng';
- $('insert').textContent=list.length?'Chèn chữ':'Chèn văn bản';
- draw();
+ const m=method.selectedIndex,scheme=schemes[m-4];
+ if(shownMode!==m){
+  shownMode=m;
+  $('pad').hidden=!scheme;
+  $('padKeys').replaceChildren();
+  if(scheme){
+   const labels=[
+    [...'日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜重'],
+    [...'工子又大月土王目水日口田山已火之金白木禾立女人纟言'],
+    'a in ao ai e en eng ang ch an ing iang/uang ian iao o ie iu uan/er ong/iong üe sh zh/ui ei ia/ua un ou'.split(' ')
+   ][m-4];
+   const keys='QWERTYUIOPASDFGHJKLZXCVBNM';
+   for(const k of keys){
+    if(m===5&&k==='Z')continue;
+    const b=button(k,()=>{if(raw.value.length<scheme.max){raw.value+=k;update()}});
+    b.append(node('small',labels[k.charCodeAt(0)-65]));$('padKeys').append(b);
+   }
+   $('padKeys').append(button('⌫',()=>{raw.value=raw.value.slice(0,-1);update()}),button('Xoá',()=>{raw.value='';update()}));
+  }
+  han.disabled=modern.disabled=$('bulk').disabled=!!scheme;
+  $('rawLabel').textContent=scheme?'Mã '+scheme.label:'Âm hoặc cụm từ';
+  $('keyHelp').textContent=scheme?scheme.help+' Space hoặc Enter chọn chữ. ↑ ↓ đổi gợi ý.':'Enter chèn chữ · ↑ ↓ đổi gợi ý · Esc xoá âm. Nhập dấu cách giữa các âm để tìm cụm từ.';
+  $('keep').textContent=scheme?'Giữ mã':'Giữ âm Việt';
+  shortcuts('examples',scheme?scheme.examples:['Việt Nam','Hán Nôm','Sơn hà','Minh'],s=>{raw.value=s;update();raw.focus();raw.select()});
+ }
+ if(scheme){
+  raw.placeholder='Thử '+scheme.examples.join(', ');
+  word=raw.value.trim();list=codeList(m,word);
+  $('result').textContent=word?word.toUpperCase():'Gợi ý mặt chữ';
+  $('total').textContent=!word?'':list.length?list.length+' chữ':word.length<scheme.max?'Chưa khớp mã':'Không tìm thấy';
+  $('insert').textContent='Chèn chữ';
+ }else{
+  raw.placeholder=['Thử vieejt nam hoặc Việt Nam','Thử vie65t nam','Thử vie^.t nam','Thử Việt Nam'][m];
+  word=reading(raw.value,m,modern.checked);
+  const other=reading(raw.value,m,!modern.checked);
+  list=han.checked?[...new Set([...candidates(keyOf(word)),...candidates(keyOf(other))])]:[];
+  $('result').textContent=word||'Gợi ý mặt chữ';
+  $('total').textContent=!word?'':!han.checked?'Quốc ngữ':list.length?list.length+' cách viết':'Chưa có chữ tương ứng';
+  $('insert').textContent=list.length?'Chèn chữ':'Chèn văn bản';
+ }
+ selected=0;draw();$('choice').scrollTop=0;
 }
 function commit(s){
  if(!s)return;
  edit(s);raw.value='';update();raw.focus();
 }
 function shortcuts(id,items,fn){$(id).replaceChildren(...items.map(s=>button(s,()=>fn(s))))}
-shortcuts('examples',['Việt Nam','Hán Nôm','Sơn hà','Minh'],s=>{raw.value=s;update();raw.focus();raw.select()});
+
 raw.oninput=method.onchange=han.onchange=modern.onchange=update;
 $('keep').onclick=()=>commit(word);
 $('insert').onclick=()=>commit(list[selected]||word);
-$('star').onclick=()=>star(keyOf(word),list[selected]);
+$('star').onclick=()=>star(method.selectedIndex>=4?reverse.get(list[selected])[0]:keyOf(word),list[selected]);
 raw.onkeydown=e=>{
  if(e.isComposing)return;
- if(e.ctrlKey&&e.key===' '){han.checked=!han.checked;update()}
+ if(e.key==='PageDown'||e.key==='PageUp')turn(e.key==='PageDown'?1:-1);
+ else if(method.selectedIndex>=4&&!e.ctrlKey&&!e.shiftKey&&(e.key==='Enter'||e.key===' ')){
+  if(list.length)commit(list[selected]);else say('Chưa có chữ. Dùng Giữ mã để chèn nguyên văn.');
+ }
+ else if(e.ctrlKey&&e.key===' '){if(method.selectedIndex<4){han.checked=!han.checked;update()}}
  else if(e.key==='Enter')commit(e.shiftKey?word:list[selected]||word);
  else if(e.key==='Escape'){raw.value='';update()}
  else if(list.length&&['ArrowDown','ArrowUp'].includes(e.key)){
   selected=(selected+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;draw();
-  $('choice').children[selected].scrollIntoView({block:'nearest'});
+  $('choice').children[selected%pageSize].scrollIntoView({block:'nearest'});
  }else return;
  e.preventDefault();
 };
@@ -214,6 +289,7 @@ fileInput('open','txt',s=>{if(!editor.value||confirm('Thay bản thảo hiện t
 function tile(k,v,inBook=false){
  const box=node('div','','tile'),actions=node('div','','row');
  box.append(node('b',v,'han'),node('div',k||'Chưa có âm trong bảng tra'),node('small',hex(v)));
+ if([...v].length===1)box.append(node('p',codesOf(v),'hint'));
  actions.append(button('Chèn',()=>{go('compose');edit(v);editor.focus();say('Đã chèn vào bản thảo.')}));
  if(inBook)actions.append(button('Bỏ lưu',()=>storeBook(favorites.filter(([a,b])=>a!==k||b!==v))));
  else if(k)actions.append(button('☆ Lưu',()=>star(k,v)));

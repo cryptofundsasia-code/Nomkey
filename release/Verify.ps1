@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath $Folder).Path
 $manifest=Join-Path $root 'SHA256SUMS.txt'
-$files=@('Nomkey-x86.exe','Nomkey-x64.exe','LICENSE','UNICODE-LICENSE.txt')
+$files=@('Nomkey-x86.exe','Nomkey-x64.exe','LICENSE','UNICODE-LICENSE.txt','WUBI-LICENSE.txt')
 if(!$BuildOnly -and [string]::IsNullOrWhiteSpace($Publisher)){throw 'Expected publisher subject required'}
 function Get-Lines {
  foreach($name in $files){
