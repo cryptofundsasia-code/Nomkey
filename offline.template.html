@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Nomkey • Soạn chữ ngoại tuyến</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4fc;color:#162f52;font:16px/1.55 'Segoe UI',sans-serif}
+main{max-width:800px;margin:5vh auto;padding:0 16px}article{background:white;border:1px solid #d2e0f6;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px #123b7410}
+header{background:#1045a0;color:white;padding:22px 6%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:27px;letter-spacing:-1px}section{padding:5% 6%}footer{color:#536785;text-align:center;font-size:14px;margin:14px}
+nav,div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between;margin-bottom:16px}
+select,button,input,textarea{font:inherit;color:inherit;border:1px solid #bad0ef;border-radius:9px;background:white;padding:9px 14px}
+button{cursor:pointer;color:#124bb1;font-weight:600}button:hover,button.active,#insert{background:#135ac9;color:white}
+input[type=text],textarea{width:100%;font-size:21px;margin:7px 0}input[type=checkbox]{accent-color:#135ac9;width:17px;height:17px}
+textarea{resize:vertical}#result{color:#1045a0;font-size:21px;overflow-wrap:anywhere}#choice{min-height:60px}#choice button{font-size:23px}
+p{font-size:14px;color:#536785}label{font-weight:600}small{font-size:14px}
+</style>
+<main><article><header><h1>Nomkey</h1><small>Unicode · Ngoại tuyến</small></header>
+<section><nav><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option></select>
+<label><input id="han" type="checkbox" checked> Hán Nôm</label></nav>
+<label for="raw">Gõ một âm tiết</label>
+<input type="text" maxlength="64" id="raw" autofocus autocomplete="off" spellcheck="false" placeholder="Thử leex">
+<output id="result" aria-live="polite"></output><div id="choice"></div>
+<div><button id="insert">Chèn chữ</button><button id="keep">Giữ âm Việt</button></div>
+<p>Space chọn chữ · ↑ ↓ đổi gợi ý · Enter giữ âm Việt · Esc bỏ âm · Ctrl + Space đổi chế độ</p>
+<label for="editor">Văn bản</label><textarea id="editor" rows="5" spellcheck="false"></textarea>
+<div><button id="copy">Sao chép</button><button id="save">Lưu UTF-8</button><small id="notice" role="status"></small></div></section></article>
+<footer>Long Ngo · MIT · 50 âm mẫu</footer></main>
+<script>
+'use strict';
+/*ENGINE*/
+const dict=new Map(/*WORDS*/);
+const $=id=>document.getElementById(id);
+const raw=$('raw'), editor=$('editor'), method=$('mode'), han=$('han');
+let word='',list=[],selected=0;
+function draw(){
+  $('choice').replaceChildren(...list.map((s,i)=>{
+    const b=document.createElement('button'); b.textContent=s;
+    b.className=i===selected?'active':'';
+    b.onclick=()=>commit(s); return b;
+  }));
+}
+function update(){
+  const m=method.selectedIndex, a=Array(64), s=raw.value;
+  raw.placeholder=['Thử leex','Thử le64','Thử le^~','Thử lễ'][m];
+  const n=compose(s,s.length,m,a,64);
+  word=n<0?s:a.slice(0,n).join('');
+  list=han.checked?dict.get(word.toLowerCase())||[]:[];
+  selected=0; $('result').textContent=word||'…'; draw(); $('notice').textContent='';
+}
+function commit(s){
+  editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');
+  raw.value=''; update(); raw.focus();
+}
+raw.oninput=update; method.onchange=han.onchange=()=>{update();raw.focus()};
+$('keep').onclick=()=>commit(word); $('insert').onclick=()=>commit(list[selected]||word);
+raw.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.ctrlKey && e.key===' '){han.checked=!han.checked;update()}
+  else if(e.key===' ')commit(list[selected]||word+' ');
+  else if(e.key==='Enter')commit(word||'\n');
+  else if(e.key==='Escape'){raw.value='';update()}
+  else if(list.length && ['ArrowDown','ArrowUp'].includes(e.key)){
+    selected=(selected+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;draw()
+  }else return;
+  e.preventDefault();
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(editor.value);$('notice').textContent='Đã sao chép'}
+  catch{editor.select();$('notice').textContent='Nhấn Ctrl+C để sao chép'}
+};
+$('save').onclick=()=>{
+  const a=document.createElement('a');a.download='Nomkey.txt';
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',editor.value],{type:'text/plain;charset=utf-8'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+update();
+</script></html>

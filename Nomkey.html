@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Nomkey • Soạn chữ ngoại tuyến</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4fc;color:#162f52;font:16px/1.55 'Segoe UI',sans-serif}
+main{max-width:800px;margin:5vh auto;padding:0 16px}article{background:white;border:1px solid #d2e0f6;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px #123b7410}
+header{background:#1045a0;color:white;padding:22px 6%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:27px;letter-spacing:-1px}section{padding:5% 6%}footer{color:#536785;text-align:center;font-size:14px;margin:14px}
+nav,div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between;margin-bottom:16px}
+select,button,input,textarea{font:inherit;color:inherit;border:1px solid #bad0ef;border-radius:9px;background:white;padding:9px 14px}
+button{cursor:pointer;color:#124bb1;font-weight:600}button:hover,button.active,#insert{background:#135ac9;color:white}
+input[type=text],textarea{width:100%;font-size:21px;margin:7px 0}input[type=checkbox]{accent-color:#135ac9;width:17px;height:17px}
+textarea{resize:vertical}#result{color:#1045a0;font-size:21px;overflow-wrap:anywhere}#choice{min-height:60px}#choice button{font-size:23px}
+p{font-size:14px;color:#536785}label{font-weight:600}small{font-size:14px}
+</style>
+<main><article><header><h1>Nomkey</h1><small>Unicode · Ngoại tuyến</small></header>
+<section><nav><select id="mode" aria-label="Kiểu gõ"><option>Telex</option><option>VNI</option><option>VIQR</option><option>Trực tiếp</option></select>
+<label><input id="han" type="checkbox" checked> Hán Nôm</label></nav>
+<label for="raw">Gõ một âm tiết</label>
+<input type="text" maxlength="64" id="raw" autofocus autocomplete="off" spellcheck="false" placeholder="Thử leex">
+<output id="result" aria-live="polite"></output><div id="choice"></div>
+<div><button id="insert">Chèn chữ</button><button id="keep">Giữ âm Việt</button></div>
+<p>Space chọn chữ · ↑ ↓ đổi gợi ý · Enter giữ âm Việt · Esc bỏ âm · Ctrl + Space đổi chế độ</p>
+<label for="editor">Văn bản</label><textarea id="editor" rows="5" spellcheck="false"></textarea>
+<div><button id="copy">Sao chép</button><button id="save">Lưu UTF-8</button><small id="notice" role="status"></small></div></section></article>
+<footer>Long Ngo · MIT · 50 âm mẫu</footer></main>
+<script>
+'use strict';
+const rows = "aáàảãạăắằẳẵặâấầẩẫậeéèẻẽẹêếềểễệiíìỉĩịoóòỏõọôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹỵAÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬEÉÈẺẼẸÊẾỀỂỄỆIÍÌỈĨỊOÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢUÚÙỦŨỤƯỨỪỬỮỰYÝỲỶỸỴ";
+const tones = "zsfrxj012345-'`?~.";
+function indexOf(c) {
+    for(let i=0;i<144;i++) if(rows[i]==c) return i;
+    return -1;
+}
+function family(c) {
+    let p=indexOf(c);
+    return p<0 ? -1 : Math.floor(p/6)%12;
+}
+function lower(c) {
+    return c>='A' && c<='Z' ? (c.toLowerCase()) : c;
+}
+function compose(input, len, mode, dst, cap) {
+    if(input==null || dst==null || len>input.length || cap>dst.length || len<0 || len>64 || cap<len || mode<0 || mode>2) return -1;
+    let n=0, tone=0;
+    for(let k=0;k<len;k++) {
+        let c=input[k], key=lower(c);
+        let last=-1;
+        for(let i=n-1;i>=0;i--) if(family(dst[i])>=0) { last=i; break; }
+        if(last>=0) {
+            let t=-1;
+            for(let j=0;j<6;j++) if(tones[mode*6+j]==key) t=j;
+            if(t>=0 && (t>0 || tone>0)) {
+                if(t==tone) { tone=0; dst[n++]=c; }
+                else tone=t;
+                continue;
+            }
+        }
+        if((mode==1 && key=='9') || (mode!=1 && key=='d' && n>0 && lower(dst[n-1])=='d')) {
+            let d=n-1;
+            while(d>=0 && lower(dst[d])!='d') d--;
+            if(d>=0) { dst[d]=(dst[d]=='d' ? 'đ' : 'Đ'); continue; }
+        }
+        let horn=key==(mode==0?'w':mode==1?'7':'+');
+        let breve=key==(mode==0?'w':mode==1?'8':'(');
+        let hat=key==(mode==1?'6':'^') && mode!=0;
+        let changed=false;
+        for(let i=last;i>=0;i--) {
+            let f=family(dst[i]), target=-1;
+            if(f<0) continue;
+            if((hat || (mode==0 && i==n-1 && key==lower(dst[i]))) && (f==0 || f==3 || f==6))
+                target=f==0?2:f+1;
+            if(breve && f==0) target=1;
+            if(horn && (f==6 || f==9)) target=f+2-(f==9?1:0);
+            if(target<0) continue;
+            if(target==8 && i>0 && family(dst[i-1])==9 && !(i>1 && lower(dst[i-2])=='q'))
+                dst[i-1]=rows[indexOf(dst[i-1])+6];
+            dst[i]=rows[indexOf(dst[i])+6*(target-f)];
+            changed=true;
+            break;
+        }
+        if(changed) continue;
+        let p=indexOf(c);
+        if(p>=0 && p%6!=0) { tone=p%6; c=rows[p-tone]; }
+        dst[n++]=c;
+    }
+    let first=-1, end=-1, strong=-1, count=0;
+    for(let i=0;i<n;i++) {
+        let f=family(dst[i]);
+        if(f<0) continue;
+        if(i==1 && i+1<n && family(dst[2])>=0 &&
+           ((lower(dst[0])=='q' && f==9) || (lower(dst[0])=='g' && f==5))) continue;
+        if(first<0) first=i;
+        end=i; count++;
+        if(f==1 || f==2 || f==4 || f==7 || f==8 || f==10) strong=i;
+    }
+    if(tone>0 && first>=0) {
+        let at=strong>=0?strong:count>=3?first+1:end==n-1?first:end;
+        if(family(dst[at])>=0) dst[at]=rows[indexOf(dst[at])+tone];
+    }
+    return n;
+}
+
+const dict=new Map([["lễ",["禮"]],["phúc",["福"]],["lộc",["祿"]],["thọ",["壽"]],["người",["𠊛"]],["trời",["𡗶"]],["nước",["渃","水"]],["chữ",["𡨸"]],["nôm",["喃"]],["việt",["越","粵"]],["nam",["南","男"]],["hán",["漢"]],["quốc",["國"]],["ngữ",["語"]],["văn",["文","聞"]],["học",["學"]],["đại",["大","代"]],["minh",["明","銘"]],["long",["龍","隆"]],["ngô",["吳","吾"]],["nhân",["人","仁"]],["tâm",["心"]],["an",["安"]],["bình",["平","瓶"]],["sơn",["山"]],["hà",["河","何"]],["thiên",["天","千"]],["địa",["地"]],["thủy",["水"]],["hỏa",["火"]],["mộc",["木"]],["kim",["金"]],["thổ",["土"]],["đức",["德"]],["trung",["中","忠"]],["đạo",["道"]],["gia",["家","加"]],["xuân",["春"]],["hạ",["夏","下"]],["thu",["秋"]],["đông",["冬","東"]],["nhật",["日"]],["nguyệt",["月"]],["phong",["風","封"]],["hoa",["花","華"]],["tự",["字","寺"]],["thư",["書"]],["hữu",["有","友"]],["thành",["城","成"]],["công",["公","工","功"]]]);
+const $=id=>document.getElementById(id);
+const raw=$('raw'), editor=$('editor'), method=$('mode'), han=$('han');
+let word='',list=[],selected=0;
+function draw(){
+  $('choice').replaceChildren(...list.map((s,i)=>{
+    const b=document.createElement('button'); b.textContent=s;
+    b.className=i===selected?'active':'';
+    b.onclick=()=>commit(s); return b;
+  }));
+}
+function update(){
+  const m=method.selectedIndex, a=Array(64), s=raw.value;
+  raw.placeholder=['Thử leex','Thử le64','Thử le^~','Thử lễ'][m];
+  const n=compose(s,s.length,m,a,64);
+  word=n<0?s:a.slice(0,n).join('');
+  list=han.checked?dict.get(word.toLowerCase())||[]:[];
+  selected=0; $('result').textContent=word||'…'; draw(); $('notice').textContent='';
+}
+function commit(s){
+  editor.setRangeText(s,editor.selectionStart,editor.selectionEnd,'end');
+  raw.value=''; update(); raw.focus();
+}
+raw.oninput=update; method.onchange=han.onchange=()=>{update();raw.focus()};
+$('keep').onclick=()=>commit(word); $('insert').onclick=()=>commit(list[selected]||word);
+raw.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.ctrlKey && e.key===' '){han.checked=!han.checked;update()}
+  else if(e.key===' ')commit(list[selected]||word+' ');
+  else if(e.key==='Enter')commit(word||'\n');
+  else if(e.key==='Escape'){raw.value='';update()}
+  else if(list.length && ['ArrowDown','ArrowUp'].includes(e.key)){
+    selected=(selected+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;draw()
+  }else return;
+  e.preventDefault();
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(editor.value);$('notice').textContent='Đã sao chép'}
+  catch{editor.select();$('notice').textContent='Nhấn Ctrl+C để sao chép'}
+};
+$('save').onclick=()=>{
+  const a=document.createElement('a');a.download='Nomkey.txt';
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',editor.value],{type:'text/plain;charset=utf-8'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+update();
+</script></html>

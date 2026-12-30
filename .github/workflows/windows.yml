@@ -11,6 +11,7 @@ jobs:
         with:
           node-version: 24
       - run: node tools.ts --check
+      - run: node test-offline.mjs
       - shell: cmd
         run: call build.cmd
       - uses: actions/upload-artifact@v4

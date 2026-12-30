@@ -4,6 +4,9 @@ Long Ngo phát triển • MIT • WinForms tiếng Việt • Xử lý tại m�
 
 ## Khởi động
 
+Mở Nomkey.html bằng Edge hoặc Chrome để thử ngoại tuyến ngay. Không cần cài đặt. Bản HTML chứa bản sao bảng chữ khi tạo gói.
+
+
 Giải nén toàn bộ vào thư mục có quyền ghi. Dùng Windows 10 x86/x64 hoặc Windows 11 x64 với .NET Framework 4.8 và csc.exe. Chọn một cách sau.
 
 * Mở **Start.cmd** để biên dịch bản AnyCPU, kiểm tra nhanh rồi mở ứng dụng. Từ lần sau mở Nomkey.exe trong cùng thư mục.
